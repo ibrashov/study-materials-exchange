@@ -24,7 +24,7 @@ The V2.2 artifact is 370,815 bytes. On Windows, the local FastAPI process with W
 
 ## Validation
 
-All 129 backend tests passed after final cleanup, including the PostgreSQL side-effect checks and a shadow failure test that verifies title text stays out of logs. Ruff, the real-model demo, and the blind reviewer CLI smoke check also passed. The previous 54 frontend tests, 54 browser regressions and isolated V2.2 shadow run are documented in `WEEK13_ML_REPORT.md`. See `WEEK13_DEFENSE_RU.md` for the exact local demonstration commands.
+All 129 backend tests passed after final cleanup, including the PostgreSQL side-effect checks and a shadow failure test that verifies title text stays out of logs. Ruff, the real-model demo, and the blind reviewer CLI smoke check also passed. The previous 54 frontend tests, 54 browser regressions and isolated V2.2 shadow run are documented in `WEEK13_ML_REPORT.md`.
 
 ## Settings and rollback
 

@@ -16,7 +16,7 @@
 - [x] **Phase 8 — Backend Integration:** Added `backend/app/services/moderation.py`, startup `lifespan` warmup in `main.py`, config path in `config.py`, and pre-storage/pre-DB check in `POST /api/materials` (`materials.py`). Zero changes to teammates' code or DB schema.
 - [x] **Phase 9 — Render Compatibility:** Removed runtime `scipy`/`scikit-learn` imports from inference path; verified portable loading in clean **Python 3.12.10** with only `joblib` + `numpy`. Measured real RSS delta **+5.12 MB** (107.32 MB total vs. 512 MB limit) and warm latency **0.120 ms avg / 0.190 ms p95**. Checked live Render `/api/health` (HTTP 200).
 - [x] **Phase 10 — Automated Tests:** Added 12 comprehensive unit & PostgreSQL integration tests in `tests/test_filename_moderation.py` covering EN/RU/KK valid files, all obfuscation types, hard negatives, empty/huge inputs, 503 fail-closed model load errors, and zero DB/storage side effects on rejected uploads.
-- [x] **Phase 15–16 — Documentation & CLI Demo:** Created `ml_moderation/cli_demo.py`, `WEEK12_ML_REPORT.md`, `WEEK12_PROGRESS.md`, and `WEEK12_DEFENSE_RU.md`.
+- [x] **Phase 15–16 — Documentation & CLI Demo:** Created `ml_moderation/cli_demo.py`, `WEEK12_ML_REPORT.md`, and `WEEK12_PROGRESS.md`.
 
 ## Failed / Corrected Experimental Iterations (Documented Transparently)
 
