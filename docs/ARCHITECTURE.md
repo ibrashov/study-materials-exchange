@@ -1,48 +1,64 @@
-# Architecture — Week 10 connected prototype
+# Architecture — Study Materials Exchange
 
-Week 11 adds a Render static frontend and FastAPI service, connected to shared Supabase PostgreSQL and a private Supabase Storage bucket. Local filesystem storage remains available for development. See [deployment](DEPLOYMENT.md) and [verification](WEEK11_ANUAR_SERVER.md).
+Updated: 2026-12-01 · Current schema: Alembic `0001`–`0006` · Earlier Week 10 skeleton preserved in [history/week10-skeleton/ARCHITECTURE.md](history/week10-skeleton/ARCHITECTURE.md).
 
-Updated 2026-11-05. The original React/Vite shell, central client/router, health panel and error envelope are extended. Earlier architecture is preserved in history/week10-skeleton/ARCHITECTURE.md; Week 9 SQLite remains an independent historical test fixture.
+---
+
+## System Overview
 
 ~~~mermaid
 flowchart LR
-    Person[Guest / student / admin] --> UI[React pages and EN/RU labels]
-    UI --> Client[Shared API client]
-    Client -->|JSON / multipart + bearer| Router[FastAPI central router]
-    Router --> Health[Health: API availability only]
-    Router --> Auth[Registration / login / current user]
-    Router --> Admin[Admin role check and counts]
-    Router --> Materials[Materials / taxonomy / search / download]
-    Auth --> Hash[Argon2id and signed JWT]
-    Auth --> Session[Shared SQLAlchemy session]
-    Admin --> Session
-    Materials --> Session
-    Session --> PG[(PostgreSQL: four canonical tables)]
-    Materials --> Files[Bounded temporary PDF then safe local filename]
-    Migration[Alembic 0001_week10] --> PG
-    Legacy[Historical SQLite scripts] --> LegacyTests[Seven Week 9 tests]
+    User["Guest / Student / Admin"] --> Web["React 19 + Vite SPA<br/>(EN / RU / ҚАЗ)"]
+    Web -->|"JSON / Multipart + Bearer JWT"| API["FastAPI Service<br/>Rate Limiter + RBAC"]
+
+    API --> Auth["Auth & Security<br/>Argon2id · JWT · TOTP 2FA + QR"]
+    API --> Mat["Materials & Trash<br/>Upload · Search · Download · Restore"]
+    API --> Gami["Gamification & Profiles<br/>XP Ledger · Ranks · Badges · Heatmap"]
+    API --> Chat["AI Study Assistant<br/>Inception Mercury / Gemini"]
+    API --> Admin["Admin & Backups<br/>Reports · Reconcile · Scheduler"]
+
+    Mat --> ML1["Stage 1 ML (Week 12)<br/>Profanity & Obfuscation (310 KB)"]
+    ML1 --> ML2["Stage 2 ML (Week 13)<br/>Course-Title Validator (32.6 KB)"]
+    ML2 --> Store["Storage Backend<br/>Local FS or Supabase Bucket"]
+
+    Chat --> Tools["Read-Only DB Tools<br/>(chat_tools.py)"]
+    Auth --> DB[("PostgreSQL 17<br/>7 Tables · Migrations 0001–0006")]
+    Mat --> DB
+    Gami --> DB
+    Tools --> DB
+    Admin --> DB
 ~~~
 
-All solid arrows describe implemented paths. The full browser registration/login/upload/search/download path was tested using the separate PostgreSQL test database, not SQLite. Development setup is also migrated and seeded; test accounts are distinguishable from developer-created registrations.
+---
 
-## Registration trace
+## Request & Data Flows
 
-AuthForm validates input, client.register sends POST /api/auth/register, the Pydantic schema trims/normalizes and rejects extra fields, the route hashes the password, and the shared SQLAlchemy session commits User to PostgreSQL. The unique email constraint catches duplicates, including concurrent inserts. UserResponse filters private fields before serialization. UI success appears only after a successful response.
+### 1. Authentication, 2FA & Authorization
+- `POST /api/auth/register` normalizes emails, hashes passwords with **Argon2id**, and relies on PostgreSQL `UNIQUE` constraints for concurrency safety.
+- `POST /api/auth/login` verifies credentials in constant-ish time (using a dummy hash for unknown emails), enforces encrypted **TOTP 2FA** (`services/twofactor.py`) when enabled, and issues a 60-minute HS256 JWT kept strictly in React memory.
+- Protected dependencies (`api/dependencies.py`) re-query the database user on every request so role changes and account blocks (`is_active=false`) take effect immediately.
 
-Login verifies an Argon2 hash and signs a short-lived token. auth/me supplies the current public user. React keeps the token in memory. Protected backend dependencies validate the token and load the database user each time, so hiding a navigation item is never the access-control boundary.
+### 2. Two-Stage ML Upload & Storage Pipeline
+When a student submits `POST /api/materials`:
+1. **Reference validation:** Verifies non-empty title and existing `Category` and `Course` rows.
+2. **Stage 1 ML (`services/moderation.py`):** Runs `ml_moderation` (`hybrid_char_tfidf_logreg`) on both `title` and `filename` to block explicit and obfuscated profanity across EN/RU/ҚАЗ (`422`).
+3. **Stage 2 ML (`services/title_validation.py`):** Runs `validator_v2` against the selected `Course` (`course_code`, `course_name`, `description`) to reject meaningless strings (`MEANINGLESS_TITLE`), context-free titles (`INSUFFICIENT_CONTEXT`), or off-course topics (`IRRELEVANT_TITLE`) with `422`.
+4. **PDF validation & atomic write (`services/storage.py`):** Streams bounded chunks (`≤ 50 MB`), parses PDF structure (`pypdf`), rejects encrypted/corrupt files (`415`), writes to local storage or private **Supabase Storage**, inserts `Material` + `+50 XP` (`xp_events`), and rolls back + deletes stored bytes on any error.
 
-## File trace
+### 3. Search, Trash Bin & Gamification Ledger
+- **Search:** `GET /api/materials` filters `deleted_at IS NULL` and combines `pg_trgm` GIN indexes on titles/courses/categories with composite `(course_id, material_id DESC)` / `(category_id, material_id DESC)` indexes.
+- **Trash Bin:** Soft-deleting sets `deleted_at` and revokes upload XP (`-50 XP` `upload_revoked`); restoring clears `deleted_at` and restores XP; emptying permanently removes DB rows and stored PDFs.
+- **Gamification:** `xp_events` acts as an append-only audit log with row-level locking on `users` and idempotent `ON CONFLICT DO NOTHING` badge grants in `user_badges`.
 
-Student identity and category/course references are checked before application storage. Storage reads bounded chunks from FastAPI's multipart-spooled file, counts bytes, validates PDF structure, and renames a generated .part path. Metadata flush and response validation happen before commit. Failure triggers rollback and file deletion. PostgreSQL FK/check constraints reject invalid references and sizes. Search uses bound ORM expressions; downloads resolve a safe path and return attachment bytes.
+### 4. AI Study Assistant & Read-Only Catalogue Tools
+- `POST /api/chat` forwards bounded user conversations to **Inception Labs Mercury** (`INCEPTION_API_KEY`) or **Google Gemini** (`GEMINI_API_KEY`).
+- `services/chat_tools.py` exposes four read-only queries (`get_platform_overview`, `list_categories`, `list_courses`, `search_materials`) that project only public catalogue columns—never emails, password hashes, TOTP secrets, or internal file paths.
 
-Multipart parsing can spool bytes before application validation; no reverse-proxy body/rate limits or malware scanner are included. Abrupt process termination can orphan a file between rename and commit. A later reconciliation task is necessary before stronger reliability claims.
-
-## Database evolution
-
-The migration preserves canonical columns and four domain tables; Alembic adds its version bookkeeping table. PostgreSQL uses generated integer sequences, bounded strings, timezone-aware timestamps, native integer sizes, role/title/size checks and FK indexes. SQLite used TEXT timestamps, PRAGMA foreign_keys and a typeof integer check; PostgreSQL enforces integer column types directly. There is no automatic migration of fictional SQLite rows. No second active schema exists for file management.
-
-## Local runtime and tests
-
-Optional scripts/local_postgres.py starts a separate authenticated loopback PostgreSQL 17 instance at port 55432 with ignored credentials and data. Existing Windows service on 5432 is untouched. Normal API uses DATABASE_URL; tests require separate TEST_DATABASE_URL ending in _test. Browser tests run API 8001/Vite 5173; development API is 8000. Run test suites sequentially because they share the disposable test database.
-
-Ownership: Talgat database/auth; Arnur admin/role checks; Daryn files/search/integrity; Alibek UI/translations; Anuar integration/contracts. These are review responsibilities for Codex-prepared implementation. Remaining concerns: personal review, backups, crash recovery, performance load, rate limiting, security/accessibility hardening and formal decision approval.
+### 5. Database Schema (`0001`–`0006`)
+Seven application tables managed by Alembic:
+- `users` (credentials, role, `is_active`, encrypted `totp_secret`, `xp_points`, streaks)
+- `categories` & `courses` (with `pg_trgm` indexes)
+- `materials` (FKs, size/title checks, `download_count`, `deleted_at`, `deleted_by_id`)
+- `xp_events` (signed XP ledger linked to `users` and nullable `material_id`)
+- `user_badges` (unique `(user_id, badge_code)` achievements)
+- `app_settings` (persistent JSON configuration for the in-app backup scheduler)
