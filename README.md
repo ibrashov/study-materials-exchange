@@ -1,46 +1,71 @@
 # Study Materials Exchange
 
-Week 11 cloud deployment: [website](https://study-materials-web.onrender.com/), [API health](https://study-materials-api-v15q.onrender.com/api/health), [deployment guide](docs/DEPLOYMENT.md) and [verification report](docs/WEEK11_ANUAR_SERVER.md). The free backend may take a minute to wake after inactivity.
+**Live Deployment:** [Website (`study-materials-web`)](https://study-materials-web.onrender.com/) · [API Health (`/api/health`)](https://study-materials-api-v15q.onrender.com/api/health) · [Weekly Progression & Roadmap (Weeks 9–13)](docs/ROADMAP_PROGRESS.md)
 
-Basics of Information Systems university project. Updated 2026-11-06.
+University platform for sharing, discovering, and moderating PDF course materials (**Basics of Information Systems** project). Built with **FastAPI**, **React 19 + Vite**, **PostgreSQL 17 + Alembic** (`0001`–`0006`), **Supabase Storage**, two lightweight **CPU ML validation pipelines**, and full **English / Russian / Kazakh (`ҚАЗ`)** localization.
 
-Read [team conventions](docs/TEAM_CONVENTIONS.md), [API contract](docs/API_CONTRACT.md), and [team status](docs/WEEK10_TEAM_STATUS.md) first.
+---
 
-## Week 11 additions (2026-11-13)
+## Key Platform Capabilities
 
-Request limits (429), TOTP two-factor authentication, search indexes, Kazakh, redesigned UI, 20 UX/UI tests. See [Week 11 status](docs/WEEK11_TEAM_STATUS.md). Migrations are now `0001`–`0004` (`alembic upgrade head`).
-
-## Study assistant (optional AI chatbot / AI Agent)
-
-A floating AI agent window for signed-in users with live platform tools (search materials, list courses/categories, check XP/badges, view leaderboard, inspect Trash). It is off by default and turns on when you add an API key:
-
-1. **Inception Labs (Mercury, recommended):** get a key at https://platform.inceptionlabs.ai/dashboard/api-keys and set `INCEPTION_API_KEY=...` in `backend/.env` (or Render Environment). Optional: `INCEPTION_MODEL=mercury-2` (`mercury-2.5`, `mercury-3`).
-2. **Anthropic (Claude, fallback):** get a key at https://console.anthropic.com and set `ANTHROPIC_API_KEY=sk-ant-...`.
-3. Restart the backend. The window appears for logged-in users; without a key it stays hidden.
-
-Optional settings: `CHATBOT_MAX_TOKENS` (default 800), `CHATBOT_TEMPERATURE` (default 0.3), `CHATBOT_TOOLS_ENABLED` (default `true`). Requests are limited to 20 per minute per IP, the server keeps only the last 20 messages of a conversation, and API keys are never sent to the browser.
-
-## Current stage
-
-The system works end to end on PostgreSQL: registration, login, role checks, PDF upload, search, authenticated download, an admin panel with user management, course and download reports, verified backups and full English/Russian UI. See [project status](docs/PROJECT_STATUS.md) for each item checked against the Task 9 guide, and what is not done.
-
-Historical work is preserved: Week 9 SQLite schema, ERD, sample data and seven tests are unchanged; the original health endpoint, shared router/client, shell and connection panel remain. Pre-feature versions of the four integration documents are in [history/week10-skeleton](docs/history/week10-skeleton). Earlier evidence remains in [VERIFICATION.md](docs/VERIFICATION.md) and [WEEK10_ANUAR_PROGRESS.md](docs/WEEK10_ANUAR_PROGRESS.md).
-
-## Team and ownership
-
-| Member | ID | Week 10 area |
+| Area | Implemented Capabilities | Key Docs |
 | --- | --- | --- |
-| Kozhakhmetov Talgat | 24B031852 | PostgreSQL, migrations, registration/login |
-| Ibrashov Anuar | 24B031812 | Existing foundation, contracts, integration and coordination |
-| Ainakul Arnur | 24B031609 | Admin API/UI, role and validation tests |
-| Abylay Daryn | 24B031598 | Storage/search/download, database integrity |
-| Anuarbek Alibek | 24B031648 | Forms, styling and EN/RU labels |
+| **Authentication & Security** | Argon2id password hashing, HS256 JWT (in-memory client storage), encrypted TOTP **2FA with QR code setup**, per-IP sliding-window rate limiting (`429` + `Retry-After`), server-enforced RBAC | [2FA & Backup](docs/week11/ARNUR_2FA_BACKUP.md), [Rate Limits](docs/week11/TALGAT_REQUEST_LIMIT.md) |
+| **Materials & Trash Bin** | Validated unencrypted PDF upload (≤ 50 MB) with atomic DB/storage rollback, `pg_trgm` + composite B-tree fast search, authenticated download, soft-delete **Trash Bin** with restore & permanent cleanup | [Search Indexes](docs/week11/DARYN_INDEXES.md), [Trash & Gamification](docs/week12/GAMIFICATION_TRASH_BACKUPS_REPORT.md) |
+| **Dual ML Upload Moderation** | **Stage 1 (Week 12):** Multilingual (EN/RU/ҚАЗ) character-level anti-obfuscation profanity detector (`310 KB`, F1 `98.82%`). **Stage 2 (Week 13):** Course-aware semantic title validator (`32.6 KB` NumPy, `99.4%` accuracy) rejecting meaningless, generic, or off-course titles before storage/DB writes | [Week 12 ML Report](docs/week12/ANUAR_ML_MODERATION.md), [Week 13 ML Report](docs/week13/ANUAR_SEMANTIC_VALIDATOR.md) |
+| **Gamification & Profiles** | Anti-farming XP ledger (`xp_events`), 5 academic ranks, 7 automatic badges, UTC+5 study streaks, public **Leaderboard**, and privacy-safe **Student Profiles** (`#profile/<id>`) with a 12-week activity heatmap | [Gamification & Profiles](docs/week12/GAMIFICATION_TRASH_BACKUPS_REPORT.md) |
+| **AI Study Assistant** | Optional floating assistant (`ChatWidget.jsx`) supporting **Inception Labs Mercury** (`INCEPTION_API_KEY`) and **Google Gemini** (`GEMINI_API_KEY`), equipped with 4 read-only database tools (`search_materials`, `list_courses`, `list_categories`, `get_platform_overview`) | [AI Assistant & 2FA QR](docs/week13/AI_ASSISTANT_AND_2FA_QR.md) |
+| **Admin & Scheduled Backups** | User management/blocking, taxonomy creation, course/download reports, orphan storage check, verified `pg_dump` + SHA-256 backups, restore drills, in-app **Backup Scheduler**, and GitHub Actions daily cron | [Backup & Restore](docs/BACKUP_RESTORE.md), [Deployment](docs/DEPLOYMENT.md) |
 
-This implementation was prepared by Codex. No teammate's personal authorship, review or verification is claimed. Each student must review and test their area before presenting it.
+---
 
-## macOS or Linux setup
+## Step-by-Step Weekly Progress & Reports
 
-Requirements: Python 3.12+, Node 22.12+, PostgreSQL 17 and Google Chrome for browser tests.
+Full chronological progression, metrics, and links to all 20+ engineering reports: **[docs/ROADMAP_PROGRESS.md](docs/ROADMAP_PROGRESS.md)**
+
+| Stage | Summary | Team Status & Reports | Verification |
+| --- | --- | --- | --- |
+| **Week 9** | Relational schema, ERD, sample SQL queries | [Task 9 Check](docs/TASK09_PROGRESS.md) · [ERD](database/ERD.md) | 7 DB tests |
+| **Week 10** | Connected FastAPI + React + PostgreSQL prototype, Admin, verified backups | [Week 10 Status](docs/WEEK10_TEAM_STATUS.md) · [5 Role Reports](docs/week10/) | 75 Python · 44 unit · 32 browser |
+| **Week 11** | Render + Supabase cloud, 429 rate limits, TOTP 2FA, search indexes, Kazakh UI | [Week 11 Status](docs/WEEK11_TEAM_STATUS.md) · [5 Role Reports](docs/week11/) | 87 Python · 47 unit · 52 browser |
+| **Week 12** | ML filename moderation, Trash bin, Gamification & public profiles, Scheduled backups, Chatbot | [Week 12 Status](docs/WEEK12_TEAM_STATUS.md) · [Week 12 Reports](docs/week12/) | 121 Python · 52 unit · 54 browser |
+| **Week 13** | Course-aware ML title validation, AI read-only DB tools, Inception + Gemini, 2FA QR | [Week 13 Status](docs/WEEK13_TEAM_STATUS.md) · [Week 13 Reports](docs/week13/) | **132 Python · 52 unit · 54+ browser** |
+
+Core technical references: [Architecture](docs/ARCHITECTURE.md) · [API Contract](docs/API_CONTRACT.md) · [Project Status](docs/PROJECT_STATUS.md) · [Team Conventions](docs/TEAM_CONVENTIONS.md).
+
+---
+
+## Team
+
+| Member | Student ID | Core Areas Across Weeks 9–13 |
+| --- | --- | --- |
+| **Ibrashov Anuar** | 24B031812 | Architecture & API contracts, Render/Supabase deployment, Week 12 & Week 13 ML pipelines, Trash & Scheduled Backups, integration |
+| **Kozhakhmetov Talgat** | 24B031852 | PostgreSQL & Alembic migrations, Argon2id/JWT authentication, per-IP rate limiting (`429`), Gemini assistant resilience |
+| **Ainakul Arnur** | 24B031609 | Admin API/UI, RBAC & negative testing, TOTP 2FA + QR setup, verified backup & restore drills |
+| **Abylay Daryn** | 24B031598 | PDF validation & storage, `pg_trgm`/composite search indexes (300k benchmark), AI Study Assistant & read-only DB tools |
+| **Anuarbek Alibek** | 24B031648 | UI redesign, EN/RU/ҚАЗ localization, 20 UX/UI Playwright tests, anti-farming Gamification & Public Student Profiles |
+
+---
+
+## Optional AI Chatbot & ML Validator Configuration
+
+### AI Study Assistant
+Off by default; turns on automatically for signed-in users when an API key is configured in `backend/.env` (or Render Environment):
+1. **Inception Labs Mercury (recommended):** get a key at https://platform.inceptionlabs.ai/dashboard/api-keys and set `INCEPTION_API_KEY=...` (optional: `INCEPTION_MODEL=mercury-2`).
+2. **Google Gemini (fallback):** get a key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY=...`.
+
+### Material Title Validation (Week 13 ML)
+- Enabled automatically on cloud deployments (`RENDER=true` / `STORAGE_BACKEND=supabase`) and via `MATERIAL_VALIDATOR_V2_ENABLED=true` locally.
+- Instant rollback flag: `MATERIAL_VALIDATOR_V2_ENABLED=false` (retains Week 12 profanity moderation only).
+- Experimental local modes (`MATERIAL_VALIDATOR_V2_MODEL=minilm_preview` or `v2_2` with `MATERIAL_VALIDATOR_V2_2_MODE=shadow|enforce`) are documented in [docs/week13/ANUAR_SEMANTIC_VALIDATOR.md](docs/week13/ANUAR_SEMANTIC_VALIDATOR.md).
+
+---
+
+## Local Setup
+
+### macOS or Linux
+
+Requirements: Python 3.12+, Node 22.12+, PostgreSQL 17, and Google Chrome for browser tests.
 
 ~~~bash
 python3.12 -m venv .venv
@@ -50,128 +75,48 @@ cp frontend/.env.example frontend/.env
 .venv/bin/python scripts/local_postgres.py start
 .venv/bin/python -m alembic upgrade head
 .venv/bin/python -m backend.app.db.seed
-.venv/bin/python -m backend.app.db.seed --admin   # optional demo admin, asks for email and password
+.venv/bin/python -m backend.app.db.seed --admin   # optional demo admin
 .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
 ~~~
 
-In a second terminal run `cd frontend && npm run dev`, then open http://127.0.0.1:5173. Homebrew and standard Linux PostgreSQL locations are found automatically; otherwise set PG_BIN.
+In a second terminal run `cd frontend && npm run dev`, then open http://127.0.0.1:5173.
 
-## Windows PowerShell setup
+### Windows PowerShell
 
-Requirements: Python 3.12+, Node 22.12+, PostgreSQL 17 binaries. Verified with Python 3.14.3, Node 24.13.1 and PostgreSQL 17.6. Microsoft Edge is used by browser tests. No Docker or cloud account is required.
-
-Run from the repository root:
+Requirements: Python 3.12+, Node 22.12+, PostgreSQL 17 binaries (Microsoft Edge is used for browser tests).
 
 ~~~powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-# If this environment's venv lacks pip, use the host pip instead:
-python -m pip --python .venv install -r backend/requirements.txt
 Copy-Item frontend/.env.example frontend/.env
 cd frontend
 npm.cmd ci
 cd ..
-~~~
 
-Choose one PostgreSQL setup:
-
-1. **Automatic project-local instance (configured in this workspace):** the command below uses installed PostgreSQL binaries, starts a separate server on 127.0.0.1:55432, creates study_materials and study_materials_test, and generates ignored backend/.env credentials. It preserves any existing backend/.env and does not modify the Windows PostgreSQL service. It uses a local development superuser; do not deploy this account.
-
-~~~powershell
-# Set PG_BIN only if PostgreSQL binaries are elsewhere:
-# $env:PG_BIN = 'C:\Program Files\PostgreSQL\17\bin'
+# Start isolated project-local PostgreSQL on 127.0.0.1:55432 (creates study_materials & study_materials_test):
 .\.venv\Scripts\python.exe scripts/local_postgres.py start
-~~~
 
-2. **Your existing PostgreSQL service:** create separate development and disposable test databases using a local account you control. Copy backend/.env.example to backend/.env only if that file does not exist. Set DATABASE_URL, TEST_DATABASE_URL (database name must end in _test) and a random AUTH_SECRET of at least 32 characters. Use postgresql+psycopg URLs and URL-encode special characters in credentials. Do not paste passwords into chat or commit them. Never point tests at the development database.
-
-Then migrate and seed:
-
-~~~powershell
+# Migrate and seed taxonomy:
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m backend.app.db.seed
-# Optional separate local demo admin; prompts for email and hidden password:
-.\.venv\Scripts\python.exe -m backend.app.db.seed --admin
+.\.venv\Scripts\python.exe -m backend.app.db.seed --admin   # optional local demo admin
 ~~~
 
-Seeding is repeatable and inserts only fictional category/course examples. The admin command does not promote an existing student or reset an existing admin password. DEMO_ADMIN_EMAIL and DEMO_ADMIN_PASSWORD may alternatively be supplied in the local environment; never commit them.
+Run backend (`.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload`) and frontend (`cd frontend; npm.cmd run dev`), then open http://127.0.0.1:5173 (OpenAPI docs: http://127.0.0.1:8000/docs). Stop the local PostgreSQL instance when finished with `.\.venv\Scripts\python.exe scripts/local_postgres.py stop`.
 
-Terminal 1, repository root:
-
-~~~powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-~~~
-
-Terminal 2:
-
-~~~powershell
-cd frontend
-npm.cmd run dev
-~~~
-
-Open http://127.0.0.1:5173. Choose Registration, enter name/email and matching 12–128-character passwords, then sign in. Upload a readable PDF with a category and course; search its title on Materials. Admin navigation appears after signing in with a CLI-created admin.
-
-FastAPI docs: http://127.0.0.1:8000/docs. Health: /api/health reports API availability only. The backend root / has no webpage. To inspect actual rows without displaying password hashes:
-
-~~~powershell
-.\.venv\Scripts\python.exe scripts/inspect_database.py
-~~~
-
-Stop application servers with Ctrl+C. Stop the optional project database with:
-
-~~~powershell
-.\.venv\Scripts\python.exe scripts/local_postgres.py stop
-~~~
-
-## Material title validation (Week 13)
-
-The upload route can check whether the title is meaningful and relevant to the
-selected course. Set `MATERIAL_VALIDATOR_V2_ENABLED=true` to enable it in a
-local environment. The Week 12 profanity checks remain active for the title
-and filename. See [the Week 13 report](WEEK13_ML_REPORT.md) for training,
-evaluation and demo commands.
-
-The optional `MATERIAL_VALIDATOR_V2_MODEL=minilm_preview` setting is for local
-experiments with the downloaded INT8 encoder. The default selection is
-`v2_0`. The validation feature remains off unless explicitly enabled.
-
-For the lightweight Week 13 Phase 3 experiment, select
-`MATERIAL_VALIDATOR_V2_MODEL=v2_2`. Its default mode is `shadow`, which
-records decisions without changing the upload result. The settings and
-evaluation results are documented in the Week 13 report.
+---
 
 ## Verification
 
-Run Python tests before browser tests; both use the separate test database. Python tests truncate the four canonical tables in that database. Do not run them concurrently with a browser demo using that database.
+Run Python tests before browser tests; both use the separate `_test` database and never touch development data.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m compileall -q backend tests scripts
-node --check frontend/src/api/client.js
-node --check frontend/src/locales/messages.js
-node --check frontend/browser-tests/week10.spec.js
-node --check frontend/playwright.config.js
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 .\.venv\Scripts\python.exe -m alembic check
-python -m pip --python .venv check
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 # With the development backend running on port 8000:
 cd frontend
 npm.cmd test
 npm.cmd run build
 npm.cmd run test:browser
 ~~~
-
-Browser tests start their own backend on 8001 and Vite on 5173 and stop them afterwards; keep these ports free. That backend requires TEST_DATABASE_URL, seeds taxonomy and creates a test-only admin with a random run-specific password. Test upload bytes live in ignored .local-postgres/browser-uploads. The test-only launcher is not a development server. If TEST_DATABASE_URL is missing, Python PostgreSQL tests are explicitly skipped; browser tests fail instead of silently using SQLite.
-
-Latest results are in [project status](docs/PROJECT_STATUS.md). Browser tests use Edge on Windows and Chrome elsewhere; set PLAYWRIGHT_CHANNEL to override.
-
-## Backups
-
-`scripts/backup.py` backs up the database and files, checks them and proves they restore. See [backup and restore](docs/BACKUP_RESTORE.md).
-
-## Prototype decisions and remaining work
-
-Week 10 proposed decisions implemented consistently: PDF-only uploads; required course; authenticated downloads; HS256 tokens valid 60 minutes; tokens only in React memory (refresh logs out); lowercase trimmed emails; 12–128-character passwords. Public registration always creates students. The backend checks roles on every protected request.
-
-Remaining work is listed in [project status](docs/PROJECT_STATUS.md).
-
-See [seven-minute demo](docs/WEEK10_DEMO_GUIDE.md), [team status and Week 11 tasks](docs/WEEK10_TEAM_STATUS.md), [five role reports](docs/week10), and [suggested commit groups](docs/week10/COMMIT_PLAN.md). No commit, push, PR or issue was created.

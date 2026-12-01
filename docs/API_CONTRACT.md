@@ -22,15 +22,23 @@ JSON uses snake_case. Errors: {"error":{"code":"http_<status>","message":"safe t
 
 No matches => items [], total 0. Invalid query => 422. Three-second performance target under representative load remains unverified.
 
-**POST /api/materials** — authenticated student only. Multipart required title (trimmed 1–200), category_id/course_id (positive existing IDs), file. Required course and PDF-only are Week 10 proposed decisions. File must be 1–52,428,800 actual bytes and a readable, unencrypted PDF with at least one page. Generated filename; uploader_id derives from the current user. Extra client uploader_id/file_path/size values are never trusted. Success 201: one material object shown above. 401 unauthenticated; 403 nonstudent; 413 oversized; 415 unsupported/corrupt/encrypted PDF; 422 invalid references/title or empty file; 503 database/storage failure. Expected application failures clean up .part/final files and roll back metadata; abrupt process crashes remain a documented limitation.
+**POST /api/materials** — authenticated student only. Multipart required title (trimmed 1–200), category_id/course_id (positive existing IDs), file. File must be 1–52,428,800 actual bytes and a readable, unencrypted PDF with at least one page. Before saving bytes or database rows, Stage 1 ML checks `title` and `filename` for explicit/obfuscated profanity (`422`) and Stage 2 ML (when enabled) checks title meaningfulness and relevance to the selected course (`422`). Generated filename; uploader_id derives from the current user. Success 201: one material object shown above. 401 unauthenticated; 403 nonstudent; 413 oversized; 415 unsupported/corrupt/encrypted PDF; 422 invalid references, inappropriate filename/title, meaningless/generic/irrelevant title, or empty file; 503 model/database/storage failure.
 
-**GET /api/materials/{material_id}/download** — authenticated user (student/admin). 200 actual application/pdf attachment, generated download name, X-Content-Type-Options: nosniff. No JSON body. 401 unauthenticated, 404 missing/unsafe file or material, 422 invalid ID. Public download is not enabled or claimed approved.
+**GET /api/materials/{material_id}/download** — authenticated user (student/admin). 200 actual application/pdf attachment, generated download name, X-Content-Type-Options: nosniff. No JSON body. 401 unauthenticated, 404 missing/trashed/unsafe file or material, 422 invalid ID.
 
-**GET /api/categories** — public. 200 {"items":[{"category_id":1,"category_name":"Lecture Notes","description":null,"created_at":"2026-11-05T13:00:00+05:00"}]}. **GET /api/courses** — public. 200 {"items":[{"course_id":1,"course_name":"Introduction to Programming","course_code":"PROG101","description":null}]}. All keys required; descriptions nullable. IDs come from PostgreSQL, never hardcoded in forms. CLI seeds fictional taxonomy, not student accounts.
+**GET /api/categories** — public. 200 {"items":[{"category_id":1,"category_name":"Lecture Notes","description":null,"created_at":"2026-11-05T13:00:00+05:00"}]}. **GET /api/courses** — public. 200 {"items":[{"course_id":1,"course_name":"Introduction to Programming","course_code":"PROG101","description":null}]}. All keys required; descriptions nullable.
 
-## Material deletion
+## Trash bin and material deletion
 
-**DELETE /api/materials/{material_id}** — the uploader or an admin. 204 with no body; removes the row, then the file. 401 guest, 403 other student, 404 unknown ID.
+**POST /api/materials/{material_id}/trash** — the uploader or an admin. Moves an active material to Trash (`deleted_at` set, upload XP revoked) and hides it from `/api/materials` and downloads. 200 with trashed material object; 403 other student; 404 unknown or already trashed.
+
+**GET /api/materials/trash** — authenticated. Lists trashed materials owned by the student (or all trashed materials for an admin). 200 `{"items":[...],"total":1}`.
+
+**POST /api/materials/{material_id}/restore** — the uploader or an admin. Restores a trashed material to the active catalogue and restores its upload XP. 200 with material object; 403 other student; 404 not in trash.
+
+**DELETE /api/materials/trash** — authenticated. Permanently deletes all trashed rows and stored files visible to the caller (own items for student, all trashed items for admin). 200 `{"deleted_count":1}`.
+
+**DELETE /api/materials/{material_id}** — the uploader or an admin. 204 with no body; permanently removes the row and stored file (or moves to Trash when `?trash=true`). 401 guest, 403 other student, 404 unknown ID.
 
 ## Admin and health
 
@@ -49,9 +57,17 @@ All routes under /api/admin require an admin: 401 guest or invalid token, 403 st
 **POST /api/admin/categories** — JSON category_name (1–100), optional description. **POST /api/admin/courses** — JSON course_name (1–150), course_code (1–30, stored uppercase), optional description. 201 with the new record, 409 duplicate, 422 invalid.
 
 
-**GET /api/admin/overview** — authenticated admin only. 200 {"total_users":5,"total_materials":2}, both counts queried from PostgreSQL. 401 guest/invalid token, 403 student. There is no public admin-registration endpoint; local CLI setup is documented in README.
+**GET /api/admin/overview** — authenticated admin only. 200 {"total_users":5,"total_materials":2}, both counts queried from PostgreSQL (active non-trashed materials). 401 guest/invalid token, 403 student. There is no public admin-registration endpoint; local CLI setup is documented in README.
+
+**GET /api/admin/backups**, **PATCH /api/admin/backups/schedule**, **POST /api/admin/backups/run** — authenticated admin only. Lists verified backups and scheduler state, updates persistent backup schedule (`enabled`, `interval_hours`, `hour_utc`, `keep`), or triggers an immediate verified backup (`201`, or `503` when cloud storage is active).
 
 **GET /api/health** — unchanged, public, 200 {"status":"ok","service":"study-materials-backend"}. API availability only, not database readiness. Unknown route 404; unsupported method 405. OpenAPI at /openapi.json and interactive docs at /docs.
+
+## AI Study Assistant
+
+**GET /api/chat/status** — authenticated. 200 `{"enabled":true}` when `INCEPTION_API_KEY` or `GEMINI_API_KEY` is configured on the server, otherwise `{"enabled":false}`.
+
+**POST /api/chat** — authenticated, rate-limited to 20 requests/min per IP. JSON `{"messages":[{"role":"user"|"assistant","content":"1..2000 chars"}]}` (1–20 messages, last must be `user`). Executes up to 4 read-only catalogue tool rounds (`chat_tools.py`) when enabled. 200 `{"reply":"..."}`; 400 if last turn is not `user`; 503 if unconfigured or upstream unavailable (never echoes API keys or upstream error bodies).
 
 ## Gamification
 

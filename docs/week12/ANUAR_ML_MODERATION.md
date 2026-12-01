@@ -195,4 +195,4 @@ Verified locally via `ml_moderation/scripts/measure_render_compat.py` (`ml_moder
 - `ml_moderation/models/filename_moderator.joblib`
 - `ml_moderation/reports/metrics.json`, `model_comparison.csv`, `error_analysis.md`, `render_compatibility.json`, `figures/*.png`
 - `tests/test_filename_moderation.py`
-- `WEEK12_ML_REPORT.md`, `WEEK12_PROGRESS.md`
+- `docs/week12/ANUAR_ML_MODERATION.md`, `docs/week12/PROGRESS_CHECKLIST.md`
