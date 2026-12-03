@@ -1,0 +1,207 @@
+{
+  "1": {
+    "bytes": 786,
+    "decision": "ACCEPTED",
+    "extraction": {
+      "p50_ms": 701.5204500057735,
+      "p95_ms": 799.9580999894533
+    },
+    "inference": {
+      "p50_ms": 1.5982500044628978,
+      "p95_ms": 7.915599999250844
+    },
+    "sampled_peak_working_set_bytes": {
+      "parent": 148344832,
+      "children": 45453312,
+      "combined": 193798144
+    },
+    "v3_total": {
+      "p50_ms": 706.0745999770006,
+      "p95_ms": 801.9247999764048
+    },
+    "parser_comparison": {
+      "pypdf": {
+        "version": "6.21.4",
+        "characters": 204,
+        "p50_ms": 2.1751500171376392,
+        "p95_ms": 3.787399997236207
+      },
+      "PyMuPDF": {
+        "version": "2.2",
+        "characters": 107,
+        "p50_ms": 2.373049996094778,
+        "p95_ms": 3.1721999985165894
+      },
+      "pypdfium2": {
+        "version": "5.15.2",
+        "characters": 204,
+        "p50_ms": 3.8374499999918044,
+        "p95_ms": 6.468800012953579
+      }
+    }
+  },
+  "5": {
+    "bytes": 2697,
+    "decision": "ACCEPTED",
+    "extraction": {
+      "p50_ms": 721.6120500088437,
+      "p95_ms": 927.9859999951441
+    },
+    "inference": {
+      "p50_ms": 4.811799997696653,
+      "p95_ms": 6.756500020856038
+    },
+    "sampled_peak_working_set_bytes": {
+      "parent": 180043776,
+      "children": 45297664,
+      "combined": 225341440
+    },
+    "v3_total": {
+      "p50_ms": 727.2729999967851,
+      "p95_ms": 934.7769999876618
+    },
+    "parser_comparison": {
+      "pypdf": {
+        "version": "6.21.4",
+        "characters": 1020,
+        "p50_ms": 11.030750014469959,
+        "p95_ms": 16.78650002577342
+      },
+      "PyMuPDF": {
+        "version": "2.2",
+        "characters": 535,
+        "p50_ms": 4.435900002135895,
+        "p95_ms": 5.418100015958771
+      },
+      "pypdfium2": {
+        "version": "5.15.2",
+        "characters": 1020,
+        "p50_ms": 5.994700011797249,
+        "p95_ms": 7.183100009569898
+      }
+    }
+  },
+  "10": {
+    "bytes": 5093,
+    "decision": "ACCEPTED",
+    "extraction": {
+      "p50_ms": 702.4901500117267,
+      "p95_ms": 884.3134000198916
+    },
+    "inference": {
+      "p50_ms": 6.456750008510426,
+      "p95_ms": 10.209900006884709
+    },
+    "sampled_peak_working_set_bytes": {
+      "parent": 180707328,
+      "children": 45522944,
+      "combined": 226177024
+    },
+    "v3_total": {
+      "p50_ms": 712.1180000103777,
+      "p95_ms": 891.0525000246707
+    },
+    "parser_comparison": {
+      "pypdf": {
+        "version": "6.21.4",
+        "characters": 1632,
+        "p50_ms": 14.288650010712445,
+        "p95_ms": 38.9695999911055
+      },
+      "PyMuPDF": {
+        "version": "2.2",
+        "characters": 856,
+        "p50_ms": 5.187349990592338,
+        "p95_ms": 7.18129999586381
+      },
+      "pypdfium2": {
+        "version": "5.15.2",
+        "characters": 1632,
+        "p50_ms": 5.733649988542311,
+        "p95_ms": 7.065499987220392
+      }
+    }
+  },
+  "50": {
+    "bytes": 24264,
+    "decision": "ACCEPTED",
+    "extraction": {
+      "p50_ms": 716.0962000052677,
+      "p95_ms": 841.3881000014953
+    },
+    "inference": {
+      "p50_ms": 6.569249992026016,
+      "p95_ms": 10.1831000065431
+    },
+    "sampled_peak_working_set_bytes": {
+      "parent": 182444032,
+      "children": 44163072,
+      "combined": 226607104
+    },
+    "v3_total": {
+      "p50_ms": 721.9847999949707,
+      "p95_ms": 851.6080999979749
+    },
+    "parser_comparison": {
+      "pypdf": {
+        "version": "6.21.4",
+        "characters": 1632,
+        "p50_ms": 15.769000005093403,
+        "p95_ms": 17.024500004481524
+      },
+      "PyMuPDF": {
+        "version": "2.2",
+        "characters": 856,
+        "p50_ms": 3.8667500048177317,
+        "p95_ms": 4.540399997495115
+      },
+      "pypdfium2": {
+        "version": "5.15.2",
+        "characters": 1632,
+        "p50_ms": 5.702349997591227,
+        "p95_ms": 6.477899994933978
+      }
+    }
+  },
+  "100": {
+    "bytes": 48415,
+    "decision": "ACCEPTED",
+    "extraction": {
+      "p50_ms": 703.5851999971783,
+      "p95_ms": 758.4419999911916
+    },
+    "inference": {
+      "p50_ms": 5.5253999889828265,
+      "p95_ms": 8.413800009293482
+    },
+    "sampled_peak_working_set_bytes": {
+      "parent": 187400192,
+      "children": 45096960,
+      "combined": 232497152
+    },
+    "v3_total": {
+      "p50_ms": 708.9350999885937,
+      "p95_ms": 765.9912999952212
+    },
+    "parser_comparison": {
+      "pypdf": {
+        "version": "6.21.4",
+        "characters": 1632,
+        "p50_ms": 22.996599989710376,
+        "p95_ms": 40.2417000150308
+      },
+      "PyMuPDF": {
+        "version": "2.2",
+        "characters": 856,
+        "p50_ms": 6.5414999990025535,
+        "p95_ms": 7.6283999951556325
+      },
+      "pypdfium2": {
+        "version": "5.15.2",
+        "characters": 1632,
+        "p50_ms": 10.463600003276952,
+        "p95_ms": 10.792699991725385
+      }
+    }
+  }
+}

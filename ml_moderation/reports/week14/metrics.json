@@ -1,0 +1,189 @@
+{
+  "documents": {
+    "train": 16,
+    "dev": 4,
+    "test": 8
+  },
+  "course": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "labels": [
+      "BIS101",
+      "DB101",
+      "NON_ACADEMIC",
+      "PROG101"
+    ],
+    "confusion_matrix": [
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2
+      ]
+    ],
+    "per_class": {
+      "BIS101": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "DB101": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "NON_ACADEMIC": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "PROG101": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 8.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 8.0
+      }
+    }
+  },
+  "title": {
+    "accuracy": 0.9861111111111112,
+    "macro_f1": 0.9794461889808735,
+    "weighted_f1": 0.9859485520347638,
+    "labels": [
+      0,
+      1
+    ],
+    "confusion_matrix": [
+      [
+        56,
+        0
+      ],
+      [
+        1,
+        15
+      ]
+    ],
+    "per_class": {
+      "0": {
+        "precision": 0.9824561403508771,
+        "recall": 1.0,
+        "f1-score": 0.9911504424778761,
+        "support": 56.0
+      },
+      "1": {
+        "precision": 1.0,
+        "recall": 0.9375,
+        "f1-score": 0.967741935483871,
+        "support": 16.0
+      },
+      "accuracy": 0.9861111111111112,
+      "macro avg": {
+        "precision": 0.9912280701754386,
+        "recall": 0.96875,
+        "f1-score": 0.9794461889808735,
+        "support": 72.0
+      },
+      "weighted avg": {
+        "precision": 0.9863547758284601,
+        "recall": 0.9861111111111112,
+        "f1-score": 0.9859485520347638,
+        "support": 72.0
+      }
+    }
+  },
+  "course_relevance_at_argmax": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "labels": [
+      false,
+      true
+    ],
+    "confusion_matrix": [
+      [
+        18,
+        0
+      ],
+      [
+        0,
+        6
+      ]
+    ],
+    "per_class": {
+      "False": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 18.0
+      },
+      "True": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 6.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 24.0
+      }
+    }
+  },
+  "course_policy": {
+    "wrong_course_detected": 0,
+    "wrong_course_total": 18,
+    "valid_pairs": 6,
+    "valid_course_rejections": 0,
+    "abstentions": 24
+  },
+  "language_course_accuracy": {
+    "en": 1.0,
+    "kk": 1.0,
+    "mixed": 1.0,
+    "ru": 1.0
+  },
+  "artifact_bytes": 204327
+}

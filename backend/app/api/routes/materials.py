@@ -16,6 +16,7 @@ from ...schemas.materials import (
     TrashMaterialResponse,
 )
 from ...services import gamification
+from ...services.document_validation import enforce_document_validation, validation_mode
 from ...services.moderation import enforce_material_moderation
 from ...services.title_validation import enforce_title_validation
 from ...services.storage import download_stored, remove_stored, save_pdf
@@ -97,7 +98,12 @@ def upload(title: str = Form(..., min_length=1, max_length=200), category_id: in
         raise HTTPException(422, 'Provide a title and existing category and course')
     enforce_material_moderation(title=title, filename=file.filename)
     enforce_title_validation(title, course)
-    name, size = save_pdf(file)
+    if validation_mode() == "off":
+        name, size = save_pdf(file)
+    else:
+        name, size = save_pdf(file, before_store=lambda path: enforce_document_validation(
+            path, title, course.course_code, file.filename,
+        ))
     material = Material(title=title, uploader_id=user.user_id, category_id=category_id,
                         course_id=course_id, file_path=name, file_size_bytes=size)
     try:
