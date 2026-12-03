@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { request, uploadMaterial } from '../../api/client';
-import { errorKey } from '../../locales/messages';
+import { categoryLabel, errorKey } from '../../locales/messages';
 const UPLOAD_422_KEYS = {
   'The material title does not match the selected course. Please provide a relevant academic title.': 'upload.irrelevantTitle',
   'Please provide a meaningful material title.': 'upload.meaninglessTitle',
@@ -47,8 +47,8 @@ export default function UploadForm({ session, t }) {
     {!choices ? error ? <div role="alert">{t(error)} <button onClick={() => setAttempt(v => v + 1)}>{t('retry')}</button></div> : <p>{t('loading')}</p> :
       <form onSubmit={submit}>
         <label>{t('materialTitle')}<input name="title" required maxLength={200} disabled={busy}/></label>
-        <label>{t('category')}<select aria-label={t('category')} name="category_id" required disabled={busy}><option value="">{t('choose')}</option>{choices.categories.map(c => <option key={c.category_id} value={c.category_id}>{c.category_name}</option>)}</select></label>
-        <label>{t('course')}<select aria-label={t('course')} name="course_id" required disabled={busy}><option value="">{t('choose')}</option>{choices.courses.map(c => <option key={c.course_id} value={c.course_id}>{c.course_name}</option>)}</select></label>
+        <label>{t('category')}<select aria-label={t('category')} name="category_id" required disabled={busy}><option value="">{t('choose')}</option>{choices.categories.map(c => <option key={c.category_id} value={c.category_id}>{categoryLabel(c.category_name, t)}</option>)}</select></label>
+        <label>{t('course')}<select aria-label={t('course')} name="course_id" required disabled={busy}><option value="">{t('choose')}</option>{choices.courses.map(c => <option key={c.course_id} value={c.course_id}>{c.course_name} ({c.course_code})</option>)}</select></label>
         <label>{t('pdf')}<input name="file" type="file" accept="application/pdf,.pdf" required disabled={busy}/></label>
         {error && <p role="alert">{t(error)}</p>}{success && <p role="status">{t('uploaded')}</p>}
         <button className="primary" disabled={busy}>{t(busy ? 'saving' : 'upload')}</button>

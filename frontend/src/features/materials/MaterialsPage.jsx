@@ -3,6 +3,7 @@ import { getCategories, getCourses, getMaterials } from '../../api/client';
 import MaterialList from './MaterialList';
 import MaterialsSearchForm from './MaterialsSearchForm';
 import { describeLoadError, resultsSummary } from './format';
+import { categoryLabel } from '../../locales/messages';
 import { useRequest } from './useRequest';
 import './materials.css';
 
@@ -20,8 +21,8 @@ export default function MaterialsPage({ session, t, preset = NO_FILTERS }) {
     [search],
   );
   const categoryNames = useMemo(
-    () => new Map(categories.data?.map(item => [item.category_id, item.category_name])),
-    [categories.data],
+    () => new Map(categories.data?.map(item => [item.category_id, categoryLabel(item.category_name, t)])),
+    [categories.data, t],
   );
   const courseNames = useMemo(
     () => new Map(courses.data?.map(item => [item.course_id, `${item.course_name} (${item.course_code})`])),

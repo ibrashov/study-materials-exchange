@@ -1,4 +1,6 @@
 // Shared text helpers for XP events, so the leaderboard card and profiles read the same in every language.
+import { formatDate } from '../../locales/messages.js';
+
 const MATERIAL_ACTIONS = new Set(['upload_material', 'upload_revoked', 'download_material', 'received_download']);
 
 // Events about a material are translated around its title. The title comes from the API, or from the
@@ -18,7 +20,7 @@ export function eventText(event, t) {
 export function formatDay(value, t) {
   const day = new Date(value + 'T00:00:00Z');
   if (Number.isNaN(day.getTime())) return value;
-  return day.toLocaleDateString(t('locale'), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return formatDate(day, t('locale'), 'UTC');
 }
 
 export const formatPoints = points => (points < 0 ? `−${Math.abs(points)}` : `+${points}`);

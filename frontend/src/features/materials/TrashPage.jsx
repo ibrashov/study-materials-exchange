@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { deleteMaterial, emptyTrash, getCategories, getCourses, getTrash, restoreMaterial } from '../../api/client';
-import { errorKey } from '../../locales/messages';
+import { categoryLabel, errorKey } from '../../locales/messages';
 import { formatFileSize, formatUploadedAt, labelFor } from './format';
 import { useRequest } from './useRequest';
 
@@ -18,7 +18,7 @@ export default function TrashPage({ session, t }) {
     return <section><h1>{t('trash')}</h1><p role="alert">{t('loginRequired')}</p></section>;
   }
 
-  const categoryNames = new Map((categories.data || []).map(item => [item.category_id, item.category_name]));
+  const categoryNames = new Map((categories.data || []).map(item => [item.category_id, categoryLabel(item.category_name, t)]));
   const courseNames = new Map((courses.data || []).map(item => [item.course_id, item.course_name]));
 
   async function run(id, action, successMsg) {

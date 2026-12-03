@@ -1,4 +1,5 @@
 import React from 'react';
+import { categoryLabel } from '../../locales/messages';
 
 const Selector = ({ id, label, allLabel, value, onChange, request, options }) => <div className="materials-field">
   <label htmlFor={id}>{label}</label>
@@ -18,7 +19,7 @@ export default function MaterialsSearchForm({ t, draft, onChange, onSubmit, onCl
     </div>
     <Selector id="materials-category" label={t('category')} allLabel={t('materials.allCategories')} value={draft.categoryId}
       onChange={update('categoryId')} request={categories}
-      options={categories.data?.map(item => <option key={item.category_id} value={item.category_id}>{item.category_name}</option>)}/>
+      options={categories.data?.map(item => <option key={item.category_id} value={item.category_id}>{categoryLabel(item.category_name, t)}</option>)}/>
     <Selector id="materials-course" label={t('course')} allLabel={t('materials.allCourses')} value={draft.courseId}
       onChange={update('courseId')} request={courses}
       options={courses.data?.map(item => <option key={item.course_id} value={item.course_id}>{item.course_name} ({item.course_code})</option>)}/>

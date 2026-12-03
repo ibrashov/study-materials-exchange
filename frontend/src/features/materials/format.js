@@ -1,4 +1,5 @@
 import { ApiError } from '../../api/client.js';
+import { formatDate } from '../../locales/messages.js';
 
 export function formatFileSize(bytes, t) {
   const decimal = value => value.toLocaleString(t('locale'), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -10,7 +11,7 @@ export function formatFileSize(bytes, t) {
 export function formatUploadedAt(value, t) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(t('locale'), { day: 'numeric', month: 'short', year: 'numeric' });
+  return formatDate(date, t('locale'));
 }
 
 export function labelFor(names, id, fallbackKey, t) {

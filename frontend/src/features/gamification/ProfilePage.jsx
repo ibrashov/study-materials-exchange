@@ -1,6 +1,6 @@
 import React from 'react';
 import { getStudentProfile } from '../../api/client';
-import { errorKey } from '../../locales/messages';
+import { categoryLabel, errorKey } from '../../locales/messages';
 import { formatUploadedAt } from '../materials/format';
 import { useRequest } from '../materials/useRequest';
 import { activityWeeks, eventText, formatDay, formatPoints, heatLevel } from './format';
@@ -129,7 +129,7 @@ function ProfileBody({ p, t, onSearch }) {
           {p.uploads.map(item => <li key={item.material_id}>
             <button className="link" title={t('profile.findMaterial', { title: item.title })}
               onClick={() => onSearch({ q: item.title })}>{item.title}</button>
-            <span className="muted">{item.course_code} · {item.category_name}</span>
+            <span className="muted">{item.course_code} · {categoryLabel(item.category_name, t)}</span>
             <span className="profile-upload-stats">{t('profile.downloads', { count: item.download_count })} · {date(item.uploaded_at)}</span>
           </li>)}
         </ul>}
