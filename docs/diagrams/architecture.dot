@@ -1,0 +1,38 @@
+// Architecture of the deployed system. Render: dot -Tpng -Gdpi=200 architecture.dot -o architecture.png
+digraph Architecture {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.3, ranksep=0.55, pad=0.2, bgcolor="white", newrank=true,
+         label="Study Materials Exchange: architecture", labelloc=t, fontsize=17];
+  node  [shape=box, style="rounded,filled", fillcolor="#f8fafc", color="#334155", fontname="Helvetica", fontsize=14, margin="0.12,0.08"];
+  edge  [fontname="Helvetica", fontsize=12, color="#334155", penwidth=1.5];
+
+  user [label="Guest / Student / Admin\nin a web browser\n(desktop or phone)", fillcolor="#fef3c7"];
+
+  subgraph cluster_render {
+    label="Render (free plan)"; labeljust=l; style="rounded,dashed"; color="#64748b"; fontname="Helvetica"; fontsize=14;
+    web [label="Frontend\nReact 19 + Vite\nstatic site\nEN / RU / KK", fillcolor="#dbeafe"];
+    api [label=<<b>Backend: FastAPI (Python 3.12)</b><br/><br/>
+      <font point-size="12">Rate limiter (429), JWT, role check<br align="left"/>
+      Auth: Argon2id, 2FA with QR<br align="left"/>
+      Materials: upload, search, download, Trash<br align="left"/>
+      Upload checks: PDF + ML (V1, V2; V3 off)<br align="left"/>
+      Gamification: XP, badges, profiles<br align="left"/>
+      Admin: users, reports, backups<br align="left"/>
+      Study assistant + read-only DB tools<br align="left"/></font>>, fillcolor="#eef2ff"];
+  }
+
+  subgraph cluster_supabase {
+    label="Supabase"; labeljust=l; style="rounded,dashed"; color="#64748b"; fontname="Helvetica"; fontsize=14;
+    db    [label="PostgreSQL 17\n7 tables\nAlembic 0001-0006", shape=cylinder, fillcolor="#dcfce7"];
+    store [label="Private Storage\nbucket\n(PDF files)", shape=cylinder, fillcolor="#dcfce7"];
+  }
+
+  llm [label="Gemini / Inception API\n(optional, needs a key)", fillcolor="#fce7f3"];
+  gha [label="GitHub Actions\ndaily pg_dump backup", fillcolor="#f1f5f9"];
+
+  user -> web [label="HTTPS"];
+  web  -> api [label="JSON / PDF\n+ JWT (HTTPS)"];
+  api  -> db  [label="SQL"];
+  api  -> store [label="valid PDFs"];
+  api  -> llm [label="HTTPS"];
+  gha  -> db  [label="pg_dump", style=dashed];
+}
