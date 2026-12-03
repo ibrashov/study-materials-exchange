@@ -1,0 +1,12 @@
+task,features,model,dev_macro_f1,dev_prediction_ms
+course,word,LogisticRegression,0.3333333333333333,4.268699995009229
+course,word,LinearSVC,0.3333333333333333,1.8588000093586743
+course,word,MultinomialNB,0.3333333333333333,1.9224999996367842
+course,char,LogisticRegression,0.5,3.0700000061187893
+course,char,LinearSVC,0.5,2.9326000076252967
+course,char,MultinomialNB,0.5,1.9358999852556735
+course,word+char,LogisticRegression,0.5,2.0909000013489276
+course,word+char,LinearSVC,0.5,1.7749999824445695
+course,word+char,MultinomialNB,0.5,1.7405000107828528
+title,overlap+chunks,LinearSVC,1.0,6.778500013751909
+title,overlap+chunks,LogisticRegression,1.0,4.6107000089250505

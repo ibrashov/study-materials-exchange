@@ -46,7 +46,7 @@ def validate_pdf(path):
     except Exception:
         raise HTTPException(415, 'Upload a readable, unencrypted PDF with at least one page') from None
 
-def save_pdf(upload: UploadFile):
+def save_pdf(upload: UploadFile, *, before_store=None):
     if settings.storage_backend == 'supabase':
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'upload.pdf'
@@ -60,6 +60,8 @@ def save_pdf(upload: UploadFile):
             if not size:
                 raise HTTPException(422, 'File is empty')
             validate_pdf(path)
+            if before_store is not None:
+                before_store(path)
             name = uuid4().hex + '.pdf'
             with path.open('rb') as source:
                 cloud_request('POST', name, content=source.read())
@@ -82,6 +84,8 @@ def save_pdf(upload: UploadFile):
         if size == 0:
             raise HTTPException(422, 'File is empty')
         validate_pdf(temporary)
+        if before_store is not None:
+            before_store(temporary)
         temporary.replace(final)
         return name, size
     except BaseException:
