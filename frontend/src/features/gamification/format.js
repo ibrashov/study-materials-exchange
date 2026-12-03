@@ -42,3 +42,34 @@ export function activityWeeks(days, today, windowDays) {
 }
 
 export const heatLevel = xp => (xp <= 0 ? 0 : xp < 10 ? 1 : xp < 30 ? 2 : xp < 60 ? 3 : 4);
+
+// Sharing a public profile: a link that opens "#profile/<id>" and a short line about the student's progress.
+export const profileLink = (userId, location) => `${location.origin}${location.pathname}#profile/${userId}`;
+
+export function shareMessage(profile, t) {
+  return t('profile.shareText', {
+    level: t('gamification.levelLabel', { count: profile.level }),
+    rank: t(`gamification.rank.${profile.level_code}`),
+    xp: t('gamification.xpValue', { count: profile.xp_points }),
+    badges: profile.badges.filter(badge => badge.earned).length,
+  });
+}
+
+// Phones open the system share sheet; computers copy the link. Returns what happened, so the page can say it.
+export async function shareProfile({ title, text, url }, nav, win) {
+  const touchScreen = typeof win?.matchMedia === 'function' && win.matchMedia('(pointer: coarse)').matches;
+  if (touchScreen && typeof nav?.share === 'function') {
+    try {
+      await nav.share({ title, text, url });
+      return 'shared';
+    } catch (error) {
+      if (error?.name === 'AbortError') return 'cancelled';
+    }
+  }
+  try {
+    await nav.clipboard.writeText(url);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}

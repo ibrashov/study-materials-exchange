@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTranslator } from '../src/locales/messages.js';
-import { activityWeeks, eventText, formatDay, formatPoints, heatLevel } from '../src/features/gamification/format.js';
+import {
+  activityWeeks, eventText, formatDay, formatPoints, heatLevel, profileLink, shareMessage, shareProfile,
+} from '../src/features/gamification/format.js';
 
 const en = createTranslator('en');
 const ru = createTranslator('ru');
@@ -45,4 +47,46 @@ test('the heatmap covers whole weeks ending today', () => {
 test('a study day is printed as the same calendar date in every language', () => {
   assert.equal(formatDay('2026-11-20', en), '20 Nov 2026');
   assert.match(formatDay('2026-11-20', ru), /^20 нояб/);
+});
+
+// Week 13: sharing a public profile
+const profile = { level: 2, level_code: 'contributor', xp_points: 110, badges: [{ earned: true }, { earned: false }] };
+const screen = coarse => ({ matchMedia: () => ({ matches: coarse }) });
+const device = ({ share, copy } = {}) => {
+  const calls = [];
+  return {
+    calls,
+    share: share && (async data => { calls.push(['share', data]); return share(data); }),
+    clipboard: { writeText: async text => { calls.push(['copy', text]); if (copy) copy(text); } },
+  };
+};
+const data = { title: 'My study profile', text: 'progress', url: 'https://site.example/#profile/7' };
+
+test('a profile link opens the public profile page', () => {
+  assert.equal(profileLink(7, { origin: 'https://site.example', pathname: '/' }), 'https://site.example/#profile/7');
+});
+
+test('the share text names the level, rank, XP and earned badges in each language', () => {
+  assert.equal(shareMessage(profile, en), 'My progress on Study Materials Exchange: Level 2 (Contributor), 110 XP, badges: 1.');
+  assert.match(shareMessage(profile, ru), /^Мой прогресс в Study Materials Exchange: Уровень 2 \(.+\), 110 .+, достижений: 1\.$/);
+  assert.match(shareMessage(profile, createTranslator('kk')), /2-деңгей .*110 ұпай.*жетістіктер: 1\.$/);
+});
+
+test('a phone opens the share sheet with the profile link', async () => {
+  const phone = device({ share: () => undefined });
+  assert.equal(await shareProfile(data, phone, screen(true)), 'shared');
+  assert.deepEqual(phone.calls, [['share', data]]);
+});
+
+test('a computer copies the link even when the browser can share', async () => {
+  const computer = device({ share: () => undefined });
+  assert.equal(await shareProfile(data, computer, screen(false)), 'copied');
+  assert.deepEqual(computer.calls, [['copy', data.url]]);
+});
+
+test('closing the share sheet is not an error, and a blocked clipboard is reported', async () => {
+  const closed = device({ share: () => { throw Object.assign(new Error('closed'), { name: 'AbortError' }); } });
+  assert.equal(await shareProfile(data, closed, screen(true)), 'cancelled');
+  const blocked = device({ copy: () => { throw new Error('denied'); } });
+  assert.equal(await shareProfile(data, blocked, screen(false)), 'failed');
 });
