@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createTranslator, errorKey, messages, pickLanguage } from '../src/locales/messages.js';
+import { categoryLabel, createTranslator, errorKey, formatDate, messages, pickLanguage } from '../src/locales/messages.js';
+import { formatUploadedAt } from '../src/features/materials/format.js';
+import { formatDay } from '../src/features/gamification/format.js';
 
 const { en, ru } = messages;
 const sample = { from: 1, to: 2, total: 3, id: 4, date: 'x', service: 'x', status: 'x', details: 'x', title: 'x', count: 1 };
@@ -67,4 +69,29 @@ test('a rate-limit response and two-factor codes have their own messages', () =>
   assert.equal(errorKey({ status: 429 }), 'rateLimited');
   assert.equal(errorKey({ status: 401, message: 'otp_required' }, 'login'), 'otpRequired');
   assert.equal(errorKey({ status: 401, message: 'otp_invalid' }, 'login'), 'otpInvalid');
+});
+
+// Week 14: Kazakh dates, translated built-in categories and a footer without a week number
+test('Kazakh dates do not depend on the browser having Kazakh month names', () => {
+  // Node ships full Kazakh data, so its month names are the reference for our own table.
+  for (let month = 0; month < 12; month += 1) {
+    const day = new Date(Date.UTC(2026, month, 15));
+    const reference = new Intl.DateTimeFormat('kk', { month: 'short', timeZone: 'UTC' }).format(day);
+    assert.equal(formatDate(day, 'kk-KZ', 'UTC'), `2026 ж. 15 ${reference}`);
+  }
+  const kk = createTranslator('kk');
+  assert.equal(formatDay('2026-12-03', kk), '2026 ж. 3 жел.');
+  assert.equal(formatUploadedAt('2026-11-20T12:00:00Z', kk), '2026 ж. 20 қар.');
+  assert.equal(formatDay('2026-12-03', createTranslator('en')), '3 Dec 2026');
+});
+
+test('built-in categories are translated and new ones are shown as typed', () => {
+  assert.equal(categoryLabel('Lecture Notes', createTranslator('kk')), 'Дәріс конспектілері');
+  assert.equal(categoryLabel('Assignments', createTranslator('ru')), 'Задания');
+  assert.equal(categoryLabel('Presentations', createTranslator('en')), 'Presentations');
+  assert.equal(categoryLabel('Lab Reports', createTranslator('kk')), 'Lab Reports');
+});
+
+test('the footer does not name a week, so it cannot go out of date', () => {
+  for (const language of ['en', 'ru', 'kk']) assert.doesNotMatch(createTranslator(language)('footer'), /\d/);
 });

@@ -22,7 +22,8 @@ export const messages = {
     'upload.inappropriateName': 'Please choose an appropriate name for your study material.',
     download: 'Download PDF', downloadLogin: 'Sign in to download', studentRequired: 'Only student accounts can upload.',
     totalUsers: 'Registered users', totalMaterials: 'Uploaded materials', retry: 'Try again', previous: 'Previous', next: 'Next',
-    footer: 'Study Materials Exchange · University project · Week 11', language: 'Language', assistantOpen: 'Study assistant', assistantTitle: 'Study assistant', assistantPlaceholder: 'Ask about a topic or how to search…', assistantSend: 'Send', assistantEmpty: 'Ask anything about your courses. The assistant does not see your files.', assistantThinking: 'Thinking…', assistantClose: 'Close',
+    footer: 'Study Materials Exchange · University project', language: 'Language',
+    'category.Lecture Notes': 'Lecture Notes', 'category.Presentations': 'Presentations', 'category.Assignments': 'Assignments', assistantOpen: 'Study assistant', assistantTitle: 'Study assistant', assistantPlaceholder: 'Ask about a topic or how to search…', assistantSend: 'Send', assistantEmpty: 'Ask anything about your courses. The assistant does not see your files.', assistantThinking: 'Thinking…', assistantClose: 'Close',
     locale: 'en-GB', skip: 'Skip to content', accountDisabled: 'This account has been blocked. Contact an administrator.',
     duplicateItem: 'This item already exists.', selfChange: 'You cannot change your own account here.',
     delete: 'Delete', 'materials.deleteConfirm': ({ title }) => `Delete "${title}"? This cannot be undone.`,
@@ -155,7 +156,8 @@ export const messages = {
     'upload.inappropriateName': 'Пожалуйста, выберите корректное название для учебного материала.',
     download: 'Скачать PDF', downloadLogin: 'Войдите, чтобы скачать', studentRequired: 'Загружать материалы могут только студенты.',
     totalUsers: 'Пользователи', totalMaterials: 'Материалы', retry: 'Повторить', previous: 'Назад', next: 'Далее',
-    footer: 'Обмен учебными материалами · Учебный проект · Неделя 11', language: 'Язык', assistantOpen: 'Помощник по учёбе', assistantTitle: 'Помощник по учёбе', assistantPlaceholder: 'Спросите о теме или о том, как искать материалы…', assistantSend: 'Отправить', assistantEmpty: 'Спросите что угодно о курсах. Помощник не видит ваши файлы.', assistantThinking: 'Думаю…', assistantClose: 'Закрыть',
+    footer: 'Обмен учебными материалами · Учебный проект', language: 'Язык',
+    'category.Lecture Notes': 'Конспекты лекций', 'category.Presentations': 'Презентации', 'category.Assignments': 'Задания', assistantOpen: 'Помощник по учёбе', assistantTitle: 'Помощник по учёбе', assistantPlaceholder: 'Спросите о теме или о том, как искать материалы…', assistantSend: 'Отправить', assistantEmpty: 'Спросите что угодно о курсах. Помощник не видит ваши файлы.', assistantThinking: 'Думаю…', assistantClose: 'Закрыть',
     locale: 'ru-RU', skip: 'Перейти к содержимому', accountDisabled: 'Этот аккаунт заблокирован. Обратитесь к администратору.',
     duplicateItem: 'Такая запись уже существует.', selfChange: 'Здесь нельзя менять собственный аккаунт.',
     delete: 'Удалить', 'materials.deleteConfirm': ({ title }) => `Удалить «${title}»? Это действие нельзя отменить.`,
@@ -277,6 +279,26 @@ export function createTranslator(language) {
     if (text === undefined) return key;
     return typeof text === 'function' ? text(values) : text;
   };
+}
+
+// Category names come from the database in English. The three built-in ones are shown in the
+// chosen language; a category an administrator adds later is shown exactly as it was typed.
+export function categoryLabel(name, t) {
+  const key = `category.${name}`;
+  const text = t(key);
+  return text === key ? name : text;
+}
+
+// Chrome has no Kazakh month names and prints Kazakh dates as "2026 M12 3", so Kazakh dates are
+// built here in the standard Kazakh form ("2026 ж. 3 жел."). Other languages use the browser.
+const KAZAKH_MONTHS = ['қаң.', 'ақп.', 'нау.', 'сәу.', 'мам.', 'мау.', 'шіл.', 'там.', 'қыр.', 'қаз.', 'қар.', 'жел.'];
+export function formatDate(date, locale, timeZone) {
+  if (!locale.startsWith('kk')) {
+    return date.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone });
+  }
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone })
+    .formatToParts(date).map(part => [part.type, part.value]));
+  return `${parts.year} ж. ${parts.day} ${KAZAKH_MONTHS[Number(parts.month) - 1]}`;
 }
 
 export function errorKey(error, context = '') {
