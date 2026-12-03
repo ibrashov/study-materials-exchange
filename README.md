@@ -1,5 +1,74 @@
 # Study Materials Exchange
 
+| | |
+| --- | --- |
+| **Lecture time** | Friday 9:00–12:00 (Fri 9-12) |
+| **Group number and name** | Fri 9-12 stream, project group No. 30 in BIS_Project_Group_Registration.xlsx |
+| **Team number** | 15 |
+| **Project name** | Study Materials Exchange |
+| **Live site** | https://study-materials-web.onrender.com/ (the free server can take about a minute to wake up) |
+
+## Team
+
+| Student ID | GitHub username | Contribution |
+| --- | --- | --- |
+| 24B031812 | [ibrashov](https://github.com/ibrashov) | Project Manager & System Analyst: architecture and API contracts, Render + Supabase deployment, ML checks for uploads (V1–V3), integration |
+| 24B031852 | [deadcell111](https://github.com/deadcell111) | Database & Backend Developer: PostgreSQL and Alembic migrations, Argon2id/JWT sign-in, per-IP request limits (`429`), Gemini assistant retries and fallback |
+| 24B031598 | [darynabylai3-arch](https://github.com/darynabylai3-arch) | File Management & Search Developer: PDF storage and download, `pg_trgm` and composite search indexes (300k-row benchmark), AI study assistant with read-only database tools |
+| 24B031648 | [alibekn6](https://github.com/alibekn6) | Frontend & Multilanguage Developer: UI redesign and admin screens, EN/RU/KK interface, 20 UX/UI browser tests, gamification fix and public profiles, 30-step user flow test |
+| 24B031609 | [arnur-ainakul2](https://github.com/arnur-ainakul2) | Admin Panel & Testing Developer: admin API and role checks, TOTP 2FA with QR code, Trash, scheduled backups |
+
+## What the system does
+
+Students upload PDF study materials (lecture notes, presentations, assignments) for their courses, then anyone can search them by title, course or category and signed-in students can download them. Every upload is checked: it must be a real PDF of up to 50 MB, and small ML models check the title and file name. Students earn XP and badges for sharing, which shows on a leaderboard and public profiles. Administrators manage users, courses and categories, see reports and schedule backups. The interface is in English, Russian and Kazakh, and an optional AI study assistant answers questions about the library.
+
+## How to run
+
+Quick start on macOS or Linux (Python 3.12+, Node 22.12+, PostgreSQL 17 binaries). Windows PowerShell steps and tests are in [Local Setup](#local-setup) below.
+
+~~~bash
+python3.12 -m venv .venv && .venv/bin/python -m pip install -r backend/requirements.txt
+cp frontend/.env.example frontend/.env && (cd frontend && npm ci)
+.venv/bin/python scripts/local_postgres.py start
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python -m backend.app.db.seed            # courses and categories
+.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+# second terminal: cd frontend && npm run dev, then open http://127.0.0.1:5173
+# optional demo student and sample PDFs: see seed/README.md
+~~~
+
+All settings are listed in [`.env.example`](.env.example). Demo accounts are created by the seed scripts with passwords you choose; no real passwords are in this repository.
+
+## Status of the 4 demo components
+
+| Component | Status | What works | Code |
+| --- | --- | --- | --- |
+| 5+ functions | Works | 1) registration and sign-in with optional 2FA, 2) PDF upload with checks, 3) search and filters, 4) download, 5) Trash with restore, 6) XP, badges, leaderboard and public profiles, 7) AI study assistant (when an API key is set) | [backend routes](backend/app/api/routes/) · [frontend features](frontend/src/features/) |
+| Multi-language | Works | Every page in English, Russian and Kazakh; the choice is saved; tests check that the three dictionaries have the same keys | [frontend/src/locales/](frontend/src/locales/) |
+| Search | Works | Title, course and category search with filters and pages; trigram and composite indexes; p95 34.8 ms on 300,000 rows | [materials.py](backend/app/api/routes/materials.py#L38-L63) · [migration 0003](backend/migrations/versions/0003_search_indexes.py) |
+| Admin panel | Works | Overview, user search, block and unblock, admin role, new courses and categories, course and download reports, storage check, backup schedule | [admin.py](backend/app/api/routes/admin.py) · [frontend admin](frontend/src/features/admin/) |
+
+## Project structure and documents
+
+| Path | What is inside |
+| --- | --- |
+| `backend/` | Server source code (FastAPI): API routes, services, models, migrations |
+| `frontend/` | Web app source code (React 19 + Vite), unit and browser tests |
+| `tests/` | Backend tests (run against a separate test database) |
+| `ml_moderation/` | ML models, training scripts and evaluation reports for the upload checks |
+| `database/` | Week 9 SQL schema, sample queries and the first ERD |
+| `seed/` | Demo data: sample PDFs and the loader script ([seed/README.md](seed/README.md)) |
+| `scripts/` | Local PostgreSQL, benchmarks, backups and storage checks |
+| `docs/` | Project documents and weekly reports |
+| `.env.example` | Every setting with placeholder values |
+| [`AI_USAGE.md`](AI_USAGE.md) | Which AI tools we used, for what, and what we checked or changed |
+
+The source code is in `backend/` and `frontend/` instead of one `src/` folder, because `render.yaml` builds the API from the repository root and the website from `frontend/`.
+
+Project documents: [aim and objectives](docs/AIM_AND_OBJECTIVES.md) · [competitors and SWOT](docs/COMPETITORS_AND_SWOT.md) · [use-case diagram](docs/USE_CASE_DIAGRAM.md) · [ER diagram](docs/ER_DIAGRAM.md) · [architecture diagram](docs/diagrams/architecture.png)
+
+---
+
 **Live Deployment:** [Website (`study-materials-web`)](https://study-materials-web.onrender.com/) · [API Health (`/api/health`)](https://study-materials-api-v15q.onrender.com/api/health) · [Weekly Progression & Roadmap (Weeks 9–14)](docs/ROADMAP_PROGRESS.md)
 
 University platform for sharing, discovering, and moderating PDF course materials (**Basics of Information Systems** project). Built with **FastAPI**, **React 19 + Vite**, **PostgreSQL 17 + Alembic** (`0001`–`0006`), **Supabase Storage**, three lightweight **CPU ML validation pipelines (Weeks 12–14)**, and full **English / Russian / Kazakh (`ҚАЗ`)** localization.
@@ -33,18 +102,6 @@ Full chronological progression, metrics, and links to all 20+ engineering report
 | **Week 14** | Bounded PDF body content validation (`AI Material Validator V3`, `shadow`/`enforce`) | [Week 14 Status](docs/WEEK14_TEAM_STATUS.md) · [Week 14 Report](docs/week14/ANUAR_DOCUMENT_VALIDATION.md) | **139 Python · 52 unit · 54+ browser** |
 
 Core technical references: [Architecture](docs/ARCHITECTURE.md) · [API Contract](docs/API_CONTRACT.md) · [Project Status](docs/PROJECT_STATUS.md) · [Team Conventions](docs/TEAM_CONVENTIONS.md).
-
----
-
-## Team
-
-| Member | Student ID | Core Areas Across Weeks 9–14 |
-| --- | --- | --- |
-| **Ibrashov Anuar** | 24B031812 | Architecture & API contracts, Render/Supabase deployment, Week 12, Week 13 & Week 14 ML pipelines, integration |
-| **Kozhakhmetov Talgat** | 24B031852 | PostgreSQL & Alembic migrations, Argon2id/JWT authentication, per-IP rate limiting (`429`), Gemini assistant resilience |
-| **Ainakul Arnur** | 24B031609 | Admin API/UI, RBAC & negative testing, TOTP 2FA + QR setup, Trash & Scheduled Backups, verified backup & restore drills |
-| **Abylay Daryn** | 24B031598 | PDF validation & storage, `pg_trgm`/composite search indexes (300k benchmark), AI Study Assistant & read-only DB tools |
-| **Anuarbek Alibek** | 24B031648 | UI redesign, EN/RU/ҚАЗ localization, 20 UX/UI Playwright tests, anti-farming Gamification & Public Student Profiles |
 
 ---
 
