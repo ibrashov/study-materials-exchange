@@ -1,4 +1,4 @@
-# Project Progression & Weekly Roadmap (Weeks 9–13)
+# Project Progression & Weekly Roadmap (Weeks 9–14)
 
 **Project:** Study Materials Exchange  
 **Course:** Basics of Information Systems  
@@ -9,7 +9,7 @@ This document provides a single chronological view of how **Study Materials Exch
 
 ---
 
-## Visual Evolution (Week 9 → Week 13)
+## Visual Evolution (Week 9 → Week 14)
 
 ~~~mermaid
 flowchart LR
@@ -17,6 +17,7 @@ flowchart LR
     W10 --> W11["Week 11 (Nov 12–13)<br/>Render + Supabase Cloud<br/>Rate Limits, 2FA, Indexes, KZ UI"]
     W11 --> W12["Week 12 (Nov 19–20)<br/>ML Profanity Moderation<br/>Trash Bin, Gamification, Profiles, Chat"]
     W12 --> W13["Week 13 (Nov 26–27)<br/>Semantic Course-Title ML<br/>AI DB Tools, Dual LLM & 2FA QR"]
+    W13 --> W14["Week 14 (Dec 3)<br/>PDF Content ML (V3)<br/>Bounded Extractor & Relevance"]
 ~~~
 
 ---
@@ -29,7 +30,8 @@ flowchart LR
 | **Week 10** | 2026-11-05 – 11-06 | `0001`–`0002` | 75 | 44 | 32 | EN, RU | Connected FastAPI + React + PostgreSQL prototype, Admin, verified backups |
 | **Week 11** | 2026-11-12 – 11-13 | `0001`–`0004` | 87 | 47 | 52 | EN, RU, ҚАЗ | Live cloud deployment (Render + Supabase), 429 rate limits, TOTP 2FA, trigram indexes |
 | **Week 12** | 2026-11-19 – 11-20 | `0001`–`0006` | 121 | 52 | 54 | EN, RU, ҚАЗ | ML filename moderation (F1 98.82%), Trash bin, Gamification & public profiles, Scheduled backups, AI chatbot |
-| **Week 13** | 2026-11-26 – 11-27 | `0001`–`0006` | **132** | **52** | **54+** | EN, RU, ҚАЗ | Course-aware ML title validation (`title_validator_v2`), read-only AI DB tools, Inception Mercury + Gemini, 2FA QR |
+| **Week 13** | 2026-11-26 – 11-27 | `0001`–`0006` | 132 | 52 | 54+ | EN, RU, ҚАЗ | Course-aware ML title validation (`title_validator_v2`), read-only AI DB tools, Inception Mercury + Gemini, 2FA QR |
+| **Week 14** | 2026-12-03 | `0001`–`0006` | **139** | **52** | **54+** | EN, RU, ҚАЗ | Bounded PDF body content ML validation (`AI Material Validator V3`, `shadow`/`enforce`) |
 
 ---
 
@@ -83,6 +85,13 @@ flowchart LR
 - **Detailed Reports:**
   - [Ibrashov Anuar — AI Material Validator V2 & Distillation Experiments](week13/ANUAR_SEMANTIC_VALIDATOR.md)
   - [AI Database Tools, Dual LLM Provider & 2FA QR Provisioning](week13/AI_ASSISTANT_AND_2FA_QR.md)
+
+### Week 14 — PDF Content ML Validation (`AI Material Validator V3`)
+- **Delivered (Ibrashov Anuar):**
+  - Isolated subprocess `pypdf` page sampler (up to 8 pages, 20k chars, 3s timeout, concurrency semaphore, Linux 128 MiB limit).
+  - Pure-Python TF-IDF Logistic Regression (`204.3 KB` `model.json`) checking PDF body relevance to the selected course and material title (`COURSE_MISMATCH`, `TITLE_MISMATCH`, `NON_ACADEMIC_CONTENT`), wired into `save_pdf(..., before_store=...)` before storage, DB, or XP writes (`off` / `shadow` / `enforce`).
+- **Summary Report:** [WEEK14_TEAM_STATUS.md](WEEK14_TEAM_STATUS.md)
+- **Detailed Report:** [Ibrashov Anuar — AI Material Validator V3 (PDF Content Analysis)](week14/ANUAR_DOCUMENT_VALIDATION.md)
 
 ---
 

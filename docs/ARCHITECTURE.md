@@ -19,7 +19,8 @@ flowchart LR
 
     Mat --> ML1["Stage 1 ML (Week 12)<br/>Profanity & Obfuscation (310 KB)"]
     ML1 --> ML2["Stage 2 ML (Week 13)<br/>Course-Title Validator (32.6 KB)"]
-    ML2 --> Store["Storage Backend<br/>Local FS or Supabase Bucket"]
+    ML2 --> ML3["Stage 3 ML (Week 14)<br/>PDF Content Validator (204 KB)"]
+    ML3 --> Store["Storage Backend<br/>Local FS or Supabase Bucket"]
 
     Chat --> Tools["Read-Only DB Tools<br/>(chat_tools.py)"]
     Auth --> DB[("PostgreSQL 17<br/>7 Tables · Migrations 0001–0006")]
@@ -43,7 +44,7 @@ When a student submits `POST /api/materials`:
 1. **Reference validation:** Verifies non-empty title and existing `Category` and `Course` rows.
 2. **Stage 1 ML (`services/moderation.py`):** Runs `ml_moderation` (`hybrid_char_tfidf_logreg`) on both `title` and `filename` to block explicit and obfuscated profanity across EN/RU/ҚАЗ (`422`).
 3. **Stage 2 ML (`services/title_validation.py`):** Runs `validator_v2` against the selected `Course` (`course_code`, `course_name`, `description`) to reject meaningless strings (`MEANINGLESS_TITLE`), context-free titles (`INSUFFICIENT_CONTEXT`), or off-course topics (`IRRELEVANT_TITLE`) with `422`.
-4. **PDF validation & atomic write (`services/storage.py`):** Streams bounded chunks (`≤ 50 MB`), parses PDF structure (`pypdf`), rejects encrypted/corrupt files (`415`), writes to local storage or private **Supabase Storage**, inserts `Material` + `+50 XP` (`xp_events`), and rolls back + deletes stored bytes on any error.
+4. **PDF validation, Stage 3 ML & atomic write (`services/storage.py`):** Streams bounded chunks (`≤ 50 MB`), parses PDF structure (`pypdf`), rejects encrypted/corrupt files (`415`), optionally runs **Stage 3 ML (`services/document_validation.py`)** via an isolated bounded subprocess before upload (`off` / `shadow` / `enforce`), writes to local storage or private **Supabase Storage**, inserts `Material` + `+50 XP` (`xp_events`), and rolls back + deletes stored bytes on any error.
 
 ### 3. Search, Trash Bin & Gamification Ledger
 - **Search:** `GET /api/materials` filters `deleted_at IS NULL` and combines `pg_trgm` GIN indexes on titles/courses/categories with composite `(course_id, material_id DESC)` / `(category_id, material_id DESC)` indexes.

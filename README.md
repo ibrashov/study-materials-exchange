@@ -1,8 +1,8 @@
 # Study Materials Exchange
 
-**Live Deployment:** [Website (`study-materials-web`)](https://study-materials-web.onrender.com/) · [API Health (`/api/health`)](https://study-materials-api-v15q.onrender.com/api/health) · [Weekly Progression & Roadmap (Weeks 9–13)](docs/ROADMAP_PROGRESS.md)
+**Live Deployment:** [Website (`study-materials-web`)](https://study-materials-web.onrender.com/) · [API Health (`/api/health`)](https://study-materials-api-v15q.onrender.com/api/health) · [Weekly Progression & Roadmap (Weeks 9–14)](docs/ROADMAP_PROGRESS.md)
 
-University platform for sharing, discovering, and moderating PDF course materials (**Basics of Information Systems** project). Built with **FastAPI**, **React 19 + Vite**, **PostgreSQL 17 + Alembic** (`0001`–`0006`), **Supabase Storage**, two lightweight **CPU ML validation pipelines**, and full **English / Russian / Kazakh (`ҚАЗ`)** localization.
+University platform for sharing, discovering, and moderating PDF course materials (**Basics of Information Systems** project). Built with **FastAPI**, **React 19 + Vite**, **PostgreSQL 17 + Alembic** (`0001`–`0006`), **Supabase Storage**, three lightweight **CPU ML validation pipelines (Weeks 12–14)**, and full **English / Russian / Kazakh (`ҚАЗ`)** localization.
 
 ---
 
@@ -12,7 +12,7 @@ University platform for sharing, discovering, and moderating PDF course material
 | --- | --- | --- |
 | **Authentication & Security** | Argon2id password hashing, HS256 JWT (in-memory client storage), encrypted TOTP **2FA with QR code setup**, per-IP sliding-window rate limiting (`429` + `Retry-After`), server-enforced RBAC | [2FA & Backup](docs/week11/ARNUR_2FA_BACKUP.md), [Rate Limits](docs/week11/TALGAT_REQUEST_LIMIT.md) |
 | **Materials & Trash Bin** | Validated unencrypted PDF upload (≤ 50 MB) with atomic DB/storage rollback, `pg_trgm` + composite B-tree fast search, authenticated download, soft-delete **Trash Bin** with restore & permanent cleanup | [Search Indexes](docs/week11/DARYN_INDEXES.md), [Trash & Gamification](docs/week12/GAMIFICATION_TRASH_BACKUPS_REPORT.md) |
-| **Dual ML Upload Moderation** | **Stage 1 (Week 12):** Multilingual (EN/RU/ҚАЗ) character-level anti-obfuscation profanity detector (`310 KB`, F1 `98.82%`). **Stage 2 (Week 13):** Course-aware semantic title validator (`32.6 KB` NumPy, `99.4%` accuracy) rejecting meaningless, generic, or off-course titles before storage/DB writes | [Week 12 ML Report](docs/week12/ANUAR_ML_MODERATION.md), [Week 13 ML Report](docs/week13/ANUAR_SEMANTIC_VALIDATOR.md) |
+| **Three-Stage ML Upload Moderation** | **Stage 1 (Week 12):** Multilingual profanity & obfuscation detector (`310 KB`, F1 `98.82%`). **Stage 2 (Week 13):** Course-aware title validator (`32.6 KB` NumPy, `99.4%` accuracy). **Stage 3 (Week 14):** Bounded PDF body content validator (`204 KB` JSON, `shadow`/`enforce`) before storage/DB/XP writes | [Week 12 ML](docs/week12/ANUAR_ML_MODERATION.md) · [Week 13 ML](docs/week13/ANUAR_SEMANTIC_VALIDATOR.md) · [Week 14 ML](docs/week14/ANUAR_DOCUMENT_VALIDATION.md) |
 | **Gamification & Profiles** | Anti-farming XP ledger (`xp_events`), 5 academic ranks, 7 automatic badges, UTC+5 study streaks, public **Leaderboard**, and privacy-safe **Student Profiles** (`#profile/<id>`) with a 12-week activity heatmap | [Gamification & Profiles](docs/week12/GAMIFICATION_TRASH_BACKUPS_REPORT.md) |
 | **AI Study Assistant** | Optional floating assistant (`ChatWidget.jsx`) supporting **Inception Labs Mercury** (`INCEPTION_API_KEY`) and **Google Gemini** (`GEMINI_API_KEY`), equipped with 4 read-only database tools (`search_materials`, `list_courses`, `list_categories`, `get_platform_overview`) | [AI Assistant & 2FA QR](docs/week13/AI_ASSISTANT_AND_2FA_QR.md) |
 | **Admin & Scheduled Backups** | User management/blocking, taxonomy creation, course/download reports, orphan storage check, verified `pg_dump` + SHA-256 backups, restore drills, in-app **Backup Scheduler**, and GitHub Actions daily cron | [Backup & Restore](docs/BACKUP_RESTORE.md), [Deployment](docs/DEPLOYMENT.md) |
@@ -29,7 +29,8 @@ Full chronological progression, metrics, and links to all 20+ engineering report
 | **Week 10** | Connected FastAPI + React + PostgreSQL prototype, Admin, verified backups | [Week 10 Status](docs/WEEK10_TEAM_STATUS.md) · [5 Role Reports](docs/week10/) | 75 Python · 44 unit · 32 browser |
 | **Week 11** | Render + Supabase cloud, 429 rate limits, TOTP 2FA, search indexes, Kazakh UI | [Week 11 Status](docs/WEEK11_TEAM_STATUS.md) · [5 Role Reports](docs/week11/) | 87 Python · 47 unit · 52 browser |
 | **Week 12** | ML filename moderation, Trash bin, Gamification & public profiles, Scheduled backups, Chatbot | [Week 12 Status](docs/WEEK12_TEAM_STATUS.md) · [Week 12 Reports](docs/week12/) | 121 Python · 52 unit · 54 browser |
-| **Week 13** | Course-aware ML title validation, AI read-only DB tools, Inception + Gemini, 2FA QR | [Week 13 Status](docs/WEEK13_TEAM_STATUS.md) · [Week 13 Reports](docs/week13/) | **132 Python · 52 unit · 54+ browser** |
+| **Week 13** | Course-aware ML title validation, AI read-only DB tools, Inception + Gemini, 2FA QR | [Week 13 Status](docs/WEEK13_TEAM_STATUS.md) · [Week 13 Reports](docs/week13/) | 132 Python · 52 unit · 54+ browser |
+| **Week 14** | Bounded PDF body content validation (`AI Material Validator V3`, `shadow`/`enforce`) | [Week 14 Status](docs/WEEK14_TEAM_STATUS.md) · [Week 14 Report](docs/week14/ANUAR_DOCUMENT_VALIDATION.md) | **139 Python · 52 unit · 54+ browser** |
 
 Core technical references: [Architecture](docs/ARCHITECTURE.md) · [API Contract](docs/API_CONTRACT.md) · [Project Status](docs/PROJECT_STATUS.md) · [Team Conventions](docs/TEAM_CONVENTIONS.md).
 
@@ -37,9 +38,9 @@ Core technical references: [Architecture](docs/ARCHITECTURE.md) · [API Contract
 
 ## Team
 
-| Member | Student ID | Core Areas Across Weeks 9–13 |
+| Member | Student ID | Core Areas Across Weeks 9–14 |
 | --- | --- | --- |
-| **Ibrashov Anuar** | 24B031812 | Architecture & API contracts, Render/Supabase deployment, Week 12 & Week 13 ML pipelines, integration |
+| **Ibrashov Anuar** | 24B031812 | Architecture & API contracts, Render/Supabase deployment, Week 12, Week 13 & Week 14 ML pipelines, integration |
 | **Kozhakhmetov Talgat** | 24B031852 | PostgreSQL & Alembic migrations, Argon2id/JWT authentication, per-IP rate limiting (`429`), Gemini assistant resilience |
 | **Ainakul Arnur** | 24B031609 | Admin API/UI, RBAC & negative testing, TOTP 2FA + QR setup, Trash & Scheduled Backups, verified backup & restore drills |
 | **Abylay Daryn** | 24B031598 | PDF validation & storage, `pg_trgm`/composite search indexes (300k benchmark), AI Study Assistant & read-only DB tools |
@@ -54,10 +55,9 @@ Off by default; turns on automatically for signed-in users when an API key is co
 1. **Inception Labs Mercury (recommended):** get a key at https://platform.inceptionlabs.ai/dashboard/api-keys and set `INCEPTION_API_KEY=...` (optional: `INCEPTION_MODEL=mercury-2`).
 2. **Google Gemini (fallback):** get a key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY=...`.
 
-### Material Title Validation (Week 13 ML)
-- Enabled automatically on cloud deployments (`RENDER=true` / `STORAGE_BACKEND=supabase`) and via `MATERIAL_VALIDATOR_V2_ENABLED=true` locally.
-- Instant rollback flag: `MATERIAL_VALIDATOR_V2_ENABLED=false` (retains Week 12 profanity moderation only).
-- Experimental local modes (`MATERIAL_VALIDATOR_V2_MODEL=minilm_preview` or `v2_2` with `MATERIAL_VALIDATOR_V2_2_MODE=shadow|enforce`) are documented in [docs/week13/ANUAR_SEMANTIC_VALIDATOR.md](docs/week13/ANUAR_SEMANTIC_VALIDATOR.md).
+### Material Validation (Week 13 & Week 14 ML)
+- **Title validation (V2, Week 13):** Enabled automatically on cloud deployments (`RENDER=true` / `STORAGE_BACKEND=supabase`) and via `MATERIAL_VALIDATOR_V2_ENABLED=true` locally. Rollback: `MATERIAL_VALIDATOR_V2_ENABLED=false`.
+- **PDF content validation (V3, Week 14):** Off by default; enable with `MATERIAL_VALIDATOR_V3_ENABLED=true` and `MATERIAL_VALIDATOR_V3_MODE=shadow` (log only) or `enforce` (reject mismatches with `422`). See [docs/week14/ANUAR_DOCUMENT_VALIDATION.md](docs/week14/ANUAR_DOCUMENT_VALIDATION.md).
 
 ---
 
