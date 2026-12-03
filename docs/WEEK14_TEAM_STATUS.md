@@ -4,11 +4,11 @@
 
 ## Summary of Week 14 Progress
 
-Week 14 added **Stage 3 ML Upload Validation (`AI Material Validator V3`)**: bounded PDF text extraction and content-level verification against both the selected course and the material title before storing the PDF or recording XP. **Only Ibrashov Anuar** submitted Week 14 changes (`8ffd686`, branch `feature/week14-document-content-validation` → `main`).
+Week 14 added **Stage 3 ML Upload Validation (`AI Material Validator V3`)**: bounded PDF text extraction and content-level verification against both the selected course and the material title before storing the PDF or recording XP. **Only Ibrashov Anuar** submitted Week 14 changes (`9d1a824`, branch `feature/week14-document-content-validation` → `main`).
 
 | Student / ID | Week 14 Area | Delivered on `main` | Key Commits | Report |
 | --- | --- | --- | --- | --- |
-| **Ibrashov Anuar** 24B031812 | PDF Document Content Validation (`AI Material Validator V3`) | Isolated subprocess `pypdf` page sampler (≤ 8 pages, ≤ 20k chars, 3s timeout, concurrency semaphore, Linux 128 MiB address-space limit); lightweight pure-Python TF-IDF Logistic Regression (`204.3 KB` `model.json`) checking course relevance & title–body alignment (`COURSE_MISMATCH`, `TITLE_MISMATCH`, `NON_ACADEMIC_CONTENT`); `off` / `shadow` / `enforce` modes integrated into `save_pdf(..., before_store=...)` before storage/DB/XP writes | `8ffd686` | [week14/ANUAR_DOCUMENT_VALIDATION.md](week14/ANUAR_DOCUMENT_VALIDATION.md) |
+| **Ibrashov Anuar** 24B031812 | PDF Document Content Validation (`AI Material Validator V3`) | Isolated subprocess `pypdf` page sampler (≤ 8 pages, ≤ 20k chars, 3s timeout, concurrency semaphore, Linux 128 MiB address-space limit); lightweight pure-Python TF-IDF Logistic Regression (`204.3 KB` `model.json`) checking course relevance & title–body alignment (`COURSE_MISMATCH`, `TITLE_MISMATCH`, `NON_ACADEMIC_CONTENT`); `off` / `shadow` / `enforce` modes integrated into `save_pdf(..., before_store=...)` before storage/DB/XP writes | `9d1a824` | [week14/ANUAR_DOCUMENT_VALIDATION.md](week14/ANUAR_DOCUMENT_VALIDATION.md) |
 | **Kozhakhmetov Talgat** 24B031852 | — | No Week 14 changes submitted | — | — |
 | **Ainakul Arnur** 24B031609 | — | No Week 14 changes submitted | — | — |
 | **Abylay Daryn** 24B031598 | — | No Week 14 changes submitted | — | — |

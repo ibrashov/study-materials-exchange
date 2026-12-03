@@ -1,0 +1,5 @@
+[
+  {"file": "database-normalization-notes.pdf", "title": "Database normalization: 1NF, 2NF and 3NF", "course_code": "DB101", "category": "Lecture Notes"},
+  {"file": "python-loops-practice.pdf", "title": "Python loops practice: for and while", "course_code": "PROG101", "category": "Assignments"},
+  {"file": "information-systems-components.pdf", "title": "Components of an information system", "course_code": "BIS101", "category": "Presentations"}
+]
