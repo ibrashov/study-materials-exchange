@@ -4,7 +4,7 @@ Updated: 2026-11-26 · Migrations: `0005_trash_gamification`, `0006_xp_event_mat
 
 ---
 
-## 1. Anti-Farming Gamification & Public Student Profiles
+## 1. Anti-Farming Gamification & Public Student Profiles (Anuarbek Alibek)
 
 **Routes:** `GET /api/gamification/me`, `GET /api/gamification/leaderboard`, `GET /api/gamification/badges`, `GET /api/gamification/users/{user_id}`  
 **Frontend:** `frontend/src/features/gamification/GamificationPage.jsx`, `ProfilePage.jsx`, `format.js`
@@ -23,7 +23,7 @@ Updated: 2026-11-26 · Migrations: `0005_trash_gamification`, `0006_xp_event_mat
 
 ---
 
-## 2. Soft-Delete Trash Bin (`Корзина` / `Себет`)
+## 2. Soft-Delete Trash Bin (`Корзина` / `Себет`) — Ainakul Arnur
 
 **Routes:** `POST /api/materials/{id}/trash`, `GET /api/materials/trash`, `POST /api/materials/{id}/restore`, `DELETE /api/materials/trash`, `DELETE /api/materials/{id}`  
 **Frontend:** `frontend/src/features/materials/TrashPage.jsx`
@@ -34,7 +34,7 @@ Updated: 2026-11-26 · Migrations: `0005_trash_gamification`, `0006_xp_event_mat
 
 ---
 
-## 3. Scheduled Backups
+## 3. Scheduled Backups — Ainakul Arnur
 
 **Routes:** `GET /api/admin/backups`, `PATCH /api/admin/backups/schedule`, `POST /api/admin/backups/run`  
 **Backend & CI:** `backend/app/services/backup_scheduler.py`, `app_settings` table, `.github/workflows/scheduled-backup.yml`  

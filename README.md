@@ -39,9 +39,9 @@ Core technical references: [Architecture](docs/ARCHITECTURE.md) · [API Contract
 
 | Member | Student ID | Core Areas Across Weeks 9–13 |
 | --- | --- | --- |
-| **Ibrashov Anuar** | 24B031812 | Architecture & API contracts, Render/Supabase deployment, Week 12 & Week 13 ML pipelines, Trash & Scheduled Backups, integration |
+| **Ibrashov Anuar** | 24B031812 | Architecture & API contracts, Render/Supabase deployment, Week 12 & Week 13 ML pipelines, integration |
 | **Kozhakhmetov Talgat** | 24B031852 | PostgreSQL & Alembic migrations, Argon2id/JWT authentication, per-IP rate limiting (`429`), Gemini assistant resilience |
-| **Ainakul Arnur** | 24B031609 | Admin API/UI, RBAC & negative testing, TOTP 2FA + QR setup, verified backup & restore drills |
+| **Ainakul Arnur** | 24B031609 | Admin API/UI, RBAC & negative testing, TOTP 2FA + QR setup, Trash & Scheduled Backups, verified backup & restore drills |
 | **Abylay Daryn** | 24B031598 | PDF validation & storage, `pg_trgm`/composite search indexes (300k benchmark), AI Study Assistant & read-only DB tools |
 | **Anuarbek Alibek** | 24B031648 | UI redesign, EN/RU/ҚАЗ localization, 20 UX/UI Playwright tests, anti-farming Gamification & Public Student Profiles |
 
