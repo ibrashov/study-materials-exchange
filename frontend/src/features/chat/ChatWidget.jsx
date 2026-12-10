@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { getChatStatus, sendChat } from '../../api/client';
 
+// The model answers in Markdown; show **bold** as bold text instead of raw asterisks (no HTML injection).
+function withBold(text) {
+  return String(text).split(/\*\*([^*]+)\*\*/g).map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part);
+}
+
 const MAX_HISTORY = 20;
 
 // Floating AI study assistant agent. Renders nothing unless signed in and server has an API key.
@@ -72,7 +77,7 @@ export default function ChatWidget({ t, session }) {
           </div>
         </div>}
         {messages.map((m, i) => <div key={i} className={m.role === 'user' ? 'chat-msg user' : 'chat-msg bot'}>
-          <p>{m.content}</p>
+          <p>{m.role === 'user' ? m.content : withBold(m.content)}</p>
         </div>)}
         {busy && <p className="muted">{t('assistantThinking')}</p>}
       </div>

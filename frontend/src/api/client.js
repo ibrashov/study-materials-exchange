@@ -131,6 +131,10 @@ export function getUsers({ q = '', limit = 50, offset = 0, token, signal } = {})
 export const updateUser = (id, body, token) => request('/admin/users/' + id, { method: 'PATCH', body, token });
 export const addCategory = (body, token) => request('/admin/categories', { method: 'POST', body, token });
 export const addCourse = (body, token) => request('/admin/courses', { method: 'POST', body, token });
+export const updateCategory = (id, body, token) => request('/admin/categories/' + id, { method: 'PATCH', body, token });
+export const updateCourse = (id, body, token) => request('/admin/courses/' + id, { method: 'PATCH', body, token });
+export const deleteCategory = (id, token) => request('/admin/categories/' + id, { method: 'DELETE', token });
+export const deleteCourse = (id, token) => request('/admin/courses/' + id, { method: 'DELETE', token });
 // Scheduled backups (admin)
 export const getAdminBackups = (token, signal) => request('/admin/backups', { token, signal });
 export const updateBackupSchedule = (body, token) => request('/admin/backups/schedule', { method: 'PATCH', body, token });

@@ -47,6 +47,7 @@ test('errorKey explains conflicts by context', () => {
   assert.equal(errorKey({ status: 409 }), 'duplicate');
   assert.equal(errorKey({ status: 409 }, 'taxonomy'), 'duplicateItem');
   assert.equal(errorKey({ status: 409 }, 'user'), 'selfChange');
+  assert.equal(errorKey({ status: 409 }, 'taxonomyDelete'), 'inUse');
 });
 
 // Week 11: Kazakh
