@@ -3,7 +3,7 @@ import { getStudentProfile } from '../../api/client';
 import { categoryLabel, errorKey } from '../../locales/messages';
 import { formatUploadedAt } from '../materials/format';
 import { useRequest } from '../materials/useRequest';
-import { activityWeeks, eventText, formatDay, formatPoints, heatLevel } from './format';
+import { activityWeeks, eventText, formatDay, formatPoints, heatLevel, profileLink, shareMessage, shareProfile } from './format';
 
 const initials = name => name.split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('');
 
@@ -20,6 +20,23 @@ export default function ProfilePage({ userId, session, t, onSearch }) {
         : <div role="alert" className="gami-card"><p>{t(errorKey(profile.error))}</p><button onClick={profile.retry}>{t('retry')}</button></div>
       : !profile.data ? <p>{t('loading')}</p> : <ProfileBody p={profile.data} t={t} onSearch={onSearch}/>}
   </section>;
+}
+
+// Week 13 task "show off an achievement": the owner of a profile can send its link to anyone.
+function ShareProfile({ p, t }) {
+  const [result, setResult] = React.useState(null);
+  const url = profileLink(p.user_id, window.location);
+  const share = async () => {
+    setResult(null);
+    setResult(await shareProfile({ title: t('profile.shareTitle'), text: shareMessage(p, t), url }, navigator, window));
+  };
+  const message = result === 'shared' ? t('profile.shared')
+    : result === 'copied' ? t('profile.copied')
+    : result === 'failed' ? t('profile.copyFailed', { url }) : '';
+  return <div className="profile-share">
+    <button type="button" onClick={share}>{t('profile.share')}</button>
+    <p role="status" aria-live="polite">{message}</p>
+  </div>;
 }
 
 function ProfileBody({ p, t, onSearch }) {
@@ -49,6 +66,7 @@ function ProfileBody({ p, t, onSearch }) {
           {p.last_active_on && <span>{t('profile.lastActive', { date: formatDay(p.last_active_on, t) })}</span>}
         </p>
       </div>
+      {p.is_self && <ShareProfile p={p} t={t}/>}
     </div>
 
     <div className="gami-card">
