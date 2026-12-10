@@ -39,6 +39,30 @@ class CourseCreate(BaseModel):
     course_code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1, max_length=30)]
     description: Trimmed(500) | None = None
 
+class TaxonomyChange(BaseModel):
+    """Partial update: send only the fields that change. Names and codes cannot be cleared."""
+    model_config = ConfigDict(extra='forbid')
+    _required: tuple[str, ...] = ()
+
+    @model_validator(mode='after')
+    def require_a_change(self):
+        if not self.model_fields_set:
+            raise ValueError('Provide at least one field to change')
+        if any(name in self.model_fields_set and getattr(self, name) is None for name in self._required):
+            raise ValueError('Names and codes cannot be empty')
+        return self
+
+class CategoryUpdate(TaxonomyChange):
+    _required = ('category_name',)
+    category_name: Trimmed(100) | None = None
+    description: Trimmed(500) | None = None
+
+class CourseUpdate(TaxonomyChange):
+    _required = ('course_name', 'course_code')
+    course_name: Trimmed(150) | None = None
+    course_code: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1, max_length=30)] | None = None
+    description: Trimmed(500) | None = None
+
 class CourseReportRow(BaseModel):
     course_id: int
     course_name: str

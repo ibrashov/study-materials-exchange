@@ -13,7 +13,9 @@ from ...schemas.admin import (
     BackupScheduleStatus,
     BackupScheduleUpdate,
     CategoryCreate,
+    CategoryUpdate,
     CourseCreate,
+    CourseUpdate,
     CourseReport,
     DownloadReport,
     StorageCheck,
@@ -123,6 +125,54 @@ def add_category(body: CategoryCreate, db: Session = Depends(get_db)):
 @router.post('/courses', response_model=CourseResponse, status_code=201)
 def add_course(body: CourseCreate, db: Session = Depends(get_db)):
     return add_unique(db, Course(**body.model_dump()), 'Course code already exists')
+
+
+# Update and Delete for categories and courses. A row that any material still points to (including
+# materials in Trash) is never deleted: materials keep a foreign key to it, so the admin gets 409.
+
+def find_or_404(db, model, item_id, label):
+    record = db.get(model, item_id)
+    if record is None:
+        raise HTTPException(404, f'{label} not found')
+    return record
+
+
+def edit(db, record, body, message):
+    for field, value in body.model_dump(exclude_unset=True).items():
+        setattr(record, field, value)
+    return add_unique(db, record, message)
+
+
+def delete_unused(db, record, column, item_id, label):
+    used = db.scalar(select(func.count()).select_from(Material).where(column == item_id))
+    if used:
+        raise HTTPException(409, f'{label} is used by {used} material(s), including Trash; move them first')
+    db.delete(record)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, f'{label} is still used by materials') from None
+
+
+@router.patch('/categories/{category_id}', response_model=CategoryResponse)
+def edit_category(body: CategoryUpdate, category_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+    return edit(db, find_or_404(db, Category, category_id, 'Category'), body, 'Category already exists')
+
+
+@router.delete('/categories/{category_id}', status_code=204)
+def delete_category(category_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+    delete_unused(db, find_or_404(db, Category, category_id, 'Category'), Material.category_id, category_id, 'Category')
+
+
+@router.patch('/courses/{course_id}', response_model=CourseResponse)
+def edit_course(body: CourseUpdate, course_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+    return edit(db, find_or_404(db, Course, course_id, 'Course'), body, 'Course code already exists')
+
+
+@router.delete('/courses/{course_id}', status_code=204)
+def delete_course(course_id: int = Path(..., gt=0), db: Session = Depends(get_db)):
+    delete_unused(db, find_or_404(db, Course, course_id, 'Course'), Material.course_id, course_id, 'Course')
 
 
 # --- Scheduled Backups ---

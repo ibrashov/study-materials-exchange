@@ -25,7 +25,7 @@ export const messages = {
     footer: 'Study Materials Exchange · University project', language: 'Language',
     'category.Lecture Notes': 'Lecture Notes', 'category.Presentations': 'Presentations', 'category.Assignments': 'Assignments', assistantOpen: 'Study assistant', assistantTitle: 'Study assistant', assistantPlaceholder: 'Ask about a topic or how to search…', assistantSend: 'Send', assistantEmpty: 'Ask anything about your courses. The assistant does not see your files.', assistantThinking: 'Thinking…', assistantClose: 'Close',
     locale: 'en-GB', skip: 'Skip to content', accountDisabled: 'This account has been blocked. Contact an administrator.',
-    duplicateItem: 'This item already exists.', selfChange: 'You cannot change your own account here.',
+    duplicateItem: 'This item already exists.', inUse: 'Cannot delete: materials still use it (Trash included). Move them first.', selfChange: 'You cannot change your own account here.',
     delete: 'Delete', 'materials.deleteConfirm': ({ title }) => `Delete "${title}"? This cannot be undone.`,
     'connection.title': 'Backend connection', 'connection.loading': 'Connecting to FastAPI…',
     'connection.connected': ({ service, status }) => `Connected · ${service} · ${status}`,
@@ -51,7 +51,7 @@ export const messages = {
     'admin.users': 'Users', 'admin.findUsers': 'Find users', 'admin.find': 'Find', 'admin.name': 'Name', 'admin.role': 'Role', 'admin.status': 'Status',
     'admin.active': 'Active', 'admin.blocked': 'Blocked', 'admin.block': 'Block', 'admin.unblock': 'Unblock', 'admin.roleStudent': 'Student', 'admin.roleAdmin': 'Administrator',
     'admin.taxonomy': 'Categories and courses', 'admin.categoryName': 'Category name', 'admin.addCategory': 'Add category',
-    'admin.courseName': 'Course name', 'admin.courseCode': 'Course code', 'admin.addCourse': 'Add course', 'admin.added': 'Added.',
+    'admin.courseName': 'Course name', 'admin.courseCode': 'Course code', 'admin.addCourse': 'Add course', 'admin.added': 'Added.', 'admin.categoryList': 'Categories', 'admin.courseList': 'Courses', 'admin.edit': 'Edit', 'admin.save': 'Save', 'admin.cancel': 'Cancel', 'admin.delete': 'Delete', 'admin.confirmDelete': 'Confirm delete', 'admin.saved': 'Saved.', 'admin.deleted': 'Deleted.', 'admin.actions': 'Actions',
     'admin.storage': 'File storage', 'admin.storageOk': 'Storage is consistent', 'admin.storageBad': 'Needs attention',
     'admin.orphans': 'Files without a record', 'admin.partial': 'Incomplete uploads', 'admin.missing': 'Records without a file',
     'admin.storageHelp': 'Run scripts/reconcile_storage.py on the server to review these.',
@@ -159,7 +159,7 @@ export const messages = {
     footer: 'Обмен учебными материалами · Учебный проект', language: 'Язык',
     'category.Lecture Notes': 'Конспекты лекций', 'category.Presentations': 'Презентации', 'category.Assignments': 'Задания', assistantOpen: 'Помощник по учёбе', assistantTitle: 'Помощник по учёбе', assistantPlaceholder: 'Спросите о теме или о том, как искать материалы…', assistantSend: 'Отправить', assistantEmpty: 'Спросите что угодно о курсах. Помощник не видит ваши файлы.', assistantThinking: 'Думаю…', assistantClose: 'Закрыть',
     locale: 'ru-RU', skip: 'Перейти к содержимому', accountDisabled: 'Этот аккаунт заблокирован. Обратитесь к администратору.',
-    duplicateItem: 'Такая запись уже существует.', selfChange: 'Здесь нельзя менять собственный аккаунт.',
+    duplicateItem: 'Такая запись уже существует.', inUse: 'Нельзя удалить: её используют материалы (включая корзину). Сначала перенесите их.', selfChange: 'Здесь нельзя менять собственный аккаунт.',
     delete: 'Удалить', 'materials.deleteConfirm': ({ title }) => `Удалить «${title}»? Это действие нельзя отменить.`,
     'connection.title': 'Подключение к серверу', 'connection.loading': 'Подключение к FastAPI…',
     'connection.connected': ({ service, status }) => `Подключено · ${service} · ${status}`,
@@ -185,7 +185,7 @@ export const messages = {
     'admin.users': 'Пользователи', 'admin.findUsers': 'Найти пользователей', 'admin.find': 'Найти', 'admin.name': 'Имя', 'admin.role': 'Роль', 'admin.status': 'Статус',
     'admin.active': 'Активен', 'admin.blocked': 'Заблокирован', 'admin.block': 'Заблокировать', 'admin.unblock': 'Разблокировать', 'admin.roleStudent': 'Студент', 'admin.roleAdmin': 'Администратор',
     'admin.taxonomy': 'Категории и курсы', 'admin.categoryName': 'Название категории', 'admin.addCategory': 'Добавить категорию',
-    'admin.courseName': 'Название курса', 'admin.courseCode': 'Код курса', 'admin.addCourse': 'Добавить курс', 'admin.added': 'Добавлено.',
+    'admin.courseName': 'Название курса', 'admin.courseCode': 'Код курса', 'admin.addCourse': 'Добавить курс', 'admin.added': 'Добавлено.', 'admin.categoryList': 'Категории', 'admin.courseList': 'Курсы', 'admin.edit': 'Изменить', 'admin.save': 'Сохранить', 'admin.cancel': 'Отмена', 'admin.delete': 'Удалить', 'admin.confirmDelete': 'Подтвердить удаление', 'admin.saved': 'Сохранено.', 'admin.deleted': 'Удалено.', 'admin.actions': 'Действия',
     'admin.storage': 'Файловое хранилище', 'admin.storageOk': 'Хранилище в порядке', 'admin.storageBad': 'Нужна проверка',
     'admin.orphans': 'Файлы без записи', 'admin.partial': 'Незавершённые загрузки', 'admin.missing': 'Записи без файла',
     'admin.storageHelp': 'Запустите на сервере scripts/reconcile_storage.py, чтобы разобраться с ними.',
@@ -303,7 +303,7 @@ export function formatDate(date, locale, timeZone) {
 
 export function errorKey(error, context = '') {
   if (error.status === 429) return 'rateLimited';
-  if (error.status === 409) return { taxonomy: 'duplicateItem', user: 'selfChange' }[context] || 'duplicate';
+  if (error.status === 409) return { taxonomy: 'duplicateItem', taxonomyDelete: 'inUse', user: 'selfChange' }[context] || 'duplicate';
   if (error.status === 401 && error.message === 'otp_required') return 'otpRequired';
   if (error.status === 401 && error.message === 'otp_invalid') return 'otpInvalid';
   if (error.status === 401) return context === 'login' ? 'invalidLogin' : 'loginRequired';
